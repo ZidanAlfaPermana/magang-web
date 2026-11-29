@@ -219,3 +219,46 @@ Navigate dengan replace mengganti entri riwayat saat ini, jadi / hilang dari riw
 
 Link hanya mengganti tampilan di dalam aplikasi yang sama lewat History API, sehingga JavaScript, state, dan variabel di memori tetap hidup. Elemen a meminta halaman baru ke server, jadi seluruh aplikasi dimuat ulang dari awal. Token di aplikasi ini disimpan di variabel memori (accessToken di client.ts), sehingga saat halaman dimuat ulang variabel itu kembali null dan pengguna dianggap belum login. Akibatnya setiap klik elemen a pada menu membuat pengguna harus login lagi.
 </details>
+
+<details>
+<summary>berapa lama token curian berlaku, dan apa yang bisa dilakukan penyerang?</summary>
+
+Langkah 1: setelah login, refreshToken tersimpan di localStorage. Langkah 2: skrip di Console membacanya dengan localStorage.getItem. Langkah 3: lewat PowerShell token itu ditukar menjadi access token baru tanpa login. Langkah 4: token curian berlaku selama umurnya (7 hari), dan penyerang bisa terus menukarnya dari mana saja, bahkan setelah korban menutup browser. Dengan access token itu ia dapat melakukan apa pun yang bisa dilakukan korban lewat API (membaca dan menulis jurnal, dan seterusnya).
+</details>
+
+<details>
+<summary>5 langkah pembuktian mengenai keamanan pada web jurnal</summary>
+
+1. Console: localStorage.getItem("refreshToken") menghasilkan null.
+![img.png](docs/image/img.png)
+
+2. Console: document.cookie menghasilkan "", karena cookie httpOnly tidak terlihat.
+![img.png](docs/image/img3.png)
+
+3. Application, Cookies: cookie refreshToken ada dengan tanda HttpOnly, SameSite=Strict, dan Path=/api/v1.
+![img.png](docs/image/img1.png)
+
+4. Network, respons /login: header Set-Cookie ada, dan body tidak memuat refreshToken
+![img.png](docs/image/img4.png)
+
+5. pencurian PowerShell tanpa token: Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/v1/refresh
+![img.png](docs/image/img2.png)
+</details>
+
+<details>
+<summary>bagaimana skrip hasil XSS tetap bisa bertindak sebagai korban walau cookie httpOnly, dan tiga hal yang dilakukan untuk mencegah XSS</summary>
+
+Cookie httpOnly tidak membuat XSS tidak berbahaya. Skrip jahat di dalam halamanku masih bisa menjalankan fetch("/api/v1/refresh", { method: "POST" }), dan browser mengirim cookie itu otomatis sehingga skrip mendapat access token dan bertindak sebagai korban selama halaman itu terbuka. Yang hilang adalah kemampuan membawa token pergi untuk dipakai dari luar selama 7 hari. Jadi httpOnly membatasi kerusakan dan tidak menggantikan pencegahan XSS. Tiga hal yang kulakukan untuk mencegahnya: menampilkan data lewat {} yang di-escape oleh React dan tidak memakai dangerouslySetInnerHTML, memvalidasi input di klien dan server, dan memeriksa data tak tepercaya (URL, isi penyimpanan) dengan type guard.
+</details>
+
+<details>
+<summary>tabel opsi penyimpanan</summary>
+
+| Tempat | Terbaca JS? | Bertahan saat reload? | Risiko utama | Cocok untuk apa? |
+|---|---|---|---|---|
+| Variabel memori | Sulit | Tidak | Hilang saat reload, butuh cara memulihkan sesi | Access token berumur pendek |
+| localStorage | Ya | Ya | Dicuri lewat XSS dan bertahan sampai dihapus | Preferensi tampilan, bukan rahasia |
+| sessionStorage | Ya | Hanya di tab itu | Dicuri lewat XSS | Data sementara satu tab yang tidak sensitif |
+| Cookie biasa | Ya | Ya | Dicuri lewat XSS, ditambah risiko CSRF | Preferensi yang juga dibaca server |
+| Cookie httpOnly | Tidak | Ya | CSRF (dimitigasi `SameSite`), dan skrip jahat masih bisa memakai sesi dari dalam halaman | Refresh token |
+</details>

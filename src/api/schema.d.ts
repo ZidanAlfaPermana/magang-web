@@ -404,13 +404,19 @@ export interface paths {
         };
         /**
          * Daftar jurnal milik pengguna yang sedang login
-         * @description Mengembalikan semua jurnal milik pengguna yang sedang login.
-         *     Identitas diambil dari token. Response memuat jumlah total
-         *     jurnal dan tidak memakai pagination.
+         * @description Mengembalikan jurnal milik pengguna yang sedang login dengan pagination dan pengurutan.
+         *     Identitas diambil dari token, jadi parameter pesertaId diabaikan.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Nomor halaman (mulai 1) */
+                    page?: components["parameters"]["Page"];
+                    /** @description Jumlah data per halaman */
+                    limit?: components["parameters"]["Limit"];
+                    /** @description Arah pengurutan */
+                    order?: components["parameters"]["Order"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -424,10 +430,11 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["JurnalListTotalResponse"];
+                        "application/json": components["schemas"]["JurnalListResponse"];
                     };
                 };
                 401: components["responses"]["Unauthorized"];
+                422: components["responses"]["ValidationError"];
             };
         };
         put?: never;
@@ -983,6 +990,9 @@ export interface paths {
                 /** @description Login berhasil */
                 200: {
                     headers: {
+                        "X-Request-Id": components["headers"]["XRequestId"];
+                        /** @description Cookie refreshToken (HttpOnly, SameSite=Strict, Path=/api/v1, 7 hari) */
+                        "Set-Cookie"?: string;
                         [name: string]: unknown;
                     };
                     content: {
@@ -1010,12 +1020,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Refresh Token akses untuk api
-         * @description Menukar refresh token dengan access token baru. Kirim refresh token
-         *     lewat header Authorization (Bearer), bukan lewat body.
-         *     Access token berlaku 15 menit, refresh token berlaku 7 hari.
-         */
+        /** Tukar cookie refresh token dengan access token baru */
         post: {
             parameters: {
                 query?: never;
@@ -1025,9 +1030,10 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Refresh Token berhasil */
+                /** @description Token baru berhasil dibuat */
                 200: {
                     headers: {
+                        "X-Request-Id": components["headers"]["XRequestId"];
                         [name: string]: unknown;
                     };
                     content: {
@@ -1053,10 +1059,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Logout akun yang sedang login
-         * @description Mengakhiri sesi dengan mencabut refresh token yang dikirim lewat
-         *     header Authorization (Bearer). Setelah logout, refresh token itu
-         *     tidak bisa lagi ditukar dengan access token baru.
+         * Logout, cabut refresh token, dan hapus cookie
+         * @description Tidak membutuhkan login. Jika cookie refreshToken ada, token dicabut di server.
+         *     Cookie selalu dihapus dan respons selalu 204 (idempoten).
          */
         post: {
             parameters: {
@@ -1067,16 +1072,13 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Logout akun berhasil */
+                /** @description Logout berhasil dan cookie refreshToken dihapus */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "application/json": components["schemas"]["PesanResponse"];
-                    };
+                    content?: never;
                 };
-                401: components["responses"]["Unauthorized"];
             };
         };
         delete?: never;
@@ -1318,8 +1320,6 @@ export interface components {
             data: {
                 /** @description Berlaku 15 menit */
                 accessToken: string;
-                /** @description Berlaku 7 hari, tukarkan di /refresh */
-                refreshToken: string;
                 peserta: components["schemas"]["Peserta"];
             };
         };
