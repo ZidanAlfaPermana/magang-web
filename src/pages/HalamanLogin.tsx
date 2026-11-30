@@ -1,24 +1,20 @@
-import { useNavigate } from "react-router";
-import type { Peserta } from "../api/types";
+import { Navigate } from "react-router";
+import { ambilTujuan } from "../auth/tujuan";
+import { useAuth } from "../auth/useAuth";
 import { FormLogin } from "../components/auth/FormLogin";
 import { Kartu } from "../components/ui/Kartu";
 
-interface HalamanLoginProps {
-    onBerhasil: (peserta: Peserta) => void;
-}
+export function HalamanLogin() {
+    const { auth } = useAuth();
 
-export function HalamanLogin({ onBerhasil }: HalamanLoginProps) {
-    const navigate = useNavigate();
+    if (auth.status === "masuk") {
+        return <Navigate to={ambilTujuan()} replace />;
+    }
 
     return (
         <main>
             <Kartu judul="Masuk">
-                <FormLogin
-                    onBerhasil={(peserta) => {
-                        onBerhasil(peserta);
-                        navigate("/jurnal", { replace: true });
-                    }}
-                />
+                <FormLogin />
             </Kartu>
         </main>
     );

@@ -3,16 +3,11 @@ import type { ChangeEventHandler, FormEventHandler } from "react";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Kolom } from "../ui/Kolom";
-import { login } from "../../api/auth";
 import { keApiError } from "../../api/errors";
 import { kodeLaporan, pesanLogin } from "../../api/pesan";
-import type { Peserta } from "../../api/types";
 import type { StatusKirim } from "../../hooks/status";
 import { petakanDetail } from "../../utils/detailError";
-
-interface FormLoginProps {
-    onBerhasil: (peserta: Peserta) => void;
-}
+import { useAuth } from "../../auth/useAuth";
 
 interface NilaiLogin {
     email: string;
@@ -22,7 +17,8 @@ interface NilaiLogin {
 const NILAI_AWAL: NilaiLogin = { email: "", password: "" };
 const KOLOM_LOGIN: ReadonlyArray<"email" | "password"> = ["email", "password"];
 
-export function FormLogin({ onBerhasil }: FormLoginProps) {
+export function FormLogin() {
+    const { masuk } = useAuth();
     const [nilai, setNilai] = useState<NilaiLogin>(NILAI_AWAL);
     const [status, setStatus] = useState<StatusKirim>({ status: "diam" });
 
@@ -38,8 +34,7 @@ export function FormLogin({ onBerhasil }: FormLoginProps) {
 
         setStatus({ status: "mengirim" });
         try {
-            const peserta = await login(nilai.email.trim(), nilai.password);
-            onBerhasil(peserta);
+            await masuk(nilai.email.trim(), nilai.password);
         } catch (err) {
             setStatus({ status: "gagal", error: keApiError(err) });
         }

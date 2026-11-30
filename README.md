@@ -262,3 +262,15 @@ Cookie httpOnly tidak membuat XSS tidak berbahaya. Skrip jahat di dalam halamank
 | Cookie biasa | Ya | Ya | Dicuri lewat XSS, ditambah risiko CSRF | Preferensi yang juga dibaca server |
 | Cookie httpOnly | Tidak | Ya | CSRF (dimitigasi `SameSite`), dan skrip jahat masih bisa memakai sesi dari dalam halaman | Refresh token |
 </details>
+
+<details>
+<summary>kenapa galat dibedakan dari keluar?</summary>
+
+Server yang tidak terjangkau tidak berarti pengguna tidak login. Cookie sesi mungkin masih berlaku, hanya saja kita belum bisa memastikannya. Kalau gagal memeriksa diperlakukan sebagai "keluar", pengguna yang sebenarnya masih punya sesi akan dilempar ke halaman login atau bahkan dipaksa logout hanya karena gangguan jaringan sesaat.
+</details>
+
+<details>
+<summary>Kapan Context cocok dipakai dan kapan tidak? Kenapa status auth butuh empat keadaan, bukan hanya boolean sudahLogin?</summary>
+
+Context cocok untuk data yang dipakai banyak komponen di kedalaman berbeda dan jarang berubah, seperti status login, tema, atau bahasa, karena menghindari prop drilling. Context tidak cocok untuk semua state: setiap perubahan nilainya membuat semua konsumen render ulang, jadi state lokal seperti isi form atau saklar tetap di komponennya. Status auth butuh empat keadaan karena boolean sudahLogin tidak bisa menyatakan "belum tahu" (saat aplikasi baru dibuka dan sesi masih diperiksa) maupun "gagal memeriksa" (server mati). Tanpa keadaan memeriksa, pengguna yang sebenarnya sudah login sekejap dilempar ke halaman login. Tanpa keadaan galat, gangguan jaringan diperlakukan sebagai logout paksa.
+</details>

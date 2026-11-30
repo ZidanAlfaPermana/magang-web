@@ -1,8 +1,15 @@
 import { BASE_URL } from "../config/api";
 import { ApiError, bacaErrorBody } from "./errors";
+import type { RefreshResponse } from "./types";
+
+const LINTAS_ORIGIN = BASE_URL.startsWith("http");
 
 type Metode = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type NilaiQuery = string | number | boolean | undefined;
+
+let accessToken: string | null = null;
+
+let sesiBerakhirHandler: (() => void) | null = null;
 
 interface OpsiRequest {
     body?: unknown;
@@ -10,10 +17,24 @@ interface OpsiRequest {
     signal?: AbortSignal;
 }
 
-let accessToken: string | null = null;
-
 export function setAccessToken(token: string | null): void {
     accessToken = token;
+}
+
+export function setSesiBerakhirHandler(handler: (() => void) | null): void {
+    sesiBerakhirHandler = handler;
+}
+
+export function umumkanSesiBerakhir(): void {
+    if (sesiBerakhirHandler !== null) {
+        sesiBerakhirHandler();
+    }
+}
+
+export async function refreshSekali(): Promise<string> {
+    const body = await request<RefreshResponse>("POST", "/refresh");
+    setAccessToken(body.data.accessToken);
+    return body.data.accessToken;
 }
 
 function buatUrl(path: string, query?: Record<string, NilaiQuery>): string {
@@ -36,6 +57,7 @@ export async function request<T>(
     let res: Response;
     try {
         res = await fetch(buatUrl(path, opsi.query), {
+            credentials: LINTAS_ORIGIN ? "include" : "same-origin",
             method: metode,
             headers,
             body: opsi.body !== undefined ? JSON.stringify(opsi.body) : undefined,

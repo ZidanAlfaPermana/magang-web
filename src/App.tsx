@@ -1,38 +1,53 @@
-import { useState } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router";
-import { keluar } from "./api/auth";
-import type { Peserta } from "./api/types";
+import { Navigate, Route, Routes } from "react-router";
+import { kodeLaporan, pesanUntukPengguna } from "./api/pesan";
+import { useAuth } from "./auth/useAuth";
 import { LayoutAplikasi } from "./components/layout/LayoutAplikasi";
+import { Alert } from "./components/ui/Alert";
+import { Button } from "./components/ui/Button";
 import { HalamanLogin } from "./pages/HalamanLogin";
 import { HalamanJurnal } from "./pages/HalamanJurnal";
 import { HalamanDetailJurnal } from "./pages/HalamanDetailJurnal";
 import { HalamanProfil } from "./pages/HalamanProfil";
 import { Halaman404 } from "./pages/Halaman404";
-import { HalamanLampiran } from "./pages/HalamanLampiran";
 import styles from "./App.module.css";
 
 export default function App() {
-    const [peserta, setPeserta] = useState<Peserta | null>(null);
-    const navigate = useNavigate();
+    const { auth } = useAuth();
 
-    function keluarDariAkun() {
-        keluar();
-        setPeserta(null);
-        navigate("/login", { replace: true });
+    if (auth.status === "memeriksa") {
+        return (
+            <div className={styles.halaman}>
+                <p role="status">Memeriksa sesi...</p>
+            </div>
+        );
+    }
+
+    if (auth.status === "galat") {
+        const laporan = kodeLaporan(auth.error);
+        return (
+            <div className={styles.halaman}>
+                <Alert tipe="bahaya">
+                    <p>{pesanUntukPengguna(auth.error)}</p>
+                    {laporan && <p>{laporan}</p>}
+                    <Button ukuran="sm" onClick={() => window.location.reload()}>
+                        Muat ulang
+                    </Button>
+                </Alert>
+            </div>
+        );
     }
 
     return (
         <div className={styles.halaman}>
             <Routes>
-                <Route path="/login" element={<HalamanLogin onBerhasil={setPeserta} />} />
-                <Route element={<LayoutAplikasi peserta={peserta} onKeluar={keluarDariAkun} />}>
+                <Route path="/login" element={<HalamanLogin />} />
+                <Route element={<LayoutAplikasi />}>
                     <Route index element={<Navigate to="/jurnal" replace />} />
                     <Route path="jurnal" element={<HalamanJurnal />} />
                     <Route path="jurnal/:id" element={<HalamanDetailJurnal />} />
-                    <Route path="profil" element={<HalamanProfil peserta={peserta} />} />
+                    <Route path="profil" element={<HalamanProfil />} />
                     <Route path="*" element={<Halaman404 />} />
                 </Route>
-                <Route path="jurnal/:id/lampiran/:nomor" element={<HalamanLampiran />} />
             </Routes>
         </div>
     );

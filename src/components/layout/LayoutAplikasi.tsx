@@ -1,19 +1,24 @@
-import { NavLink, Outlet } from "react-router";
-import type { Peserta } from "../../api/types";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { useAuth } from "../../auth/useAuth";
 import { cx } from "../../utils/cx";
 import { Button } from "../ui/Button";
 import { Header } from "./Header";
 import styles from "./LayoutAplikasi.module.css";
 
-interface LayoutAplikasiProps {
-    peserta: Peserta | null;
-    onKeluar: () => void;
-}
+export function LayoutAplikasi() {
+    const { auth, keluar } = useAuth();
+    const navigate = useNavigate();
 
-export function LayoutAplikasi({ peserta, onKeluar }: LayoutAplikasiProps) {
+    async function keluarDariAkun() {
+        await keluar();
+        navigate("/login", { replace: true });
+    }
+
+    const nama = auth.status === "masuk" ? auth.pengguna.nama : "Belum login";
+
     return (
         <>
-            <Header judul="Jurnal Magang" namaPeserta={peserta?.nama ?? "Belum login"} />
+            <Header judul="Jurnal Magang" namaPeserta={nama} />
             <nav aria-label="Utama" className={styles.menu}>
                 <NavLink
                     to="/jurnal"
@@ -27,8 +32,8 @@ export function LayoutAplikasi({ peserta, onKeluar }: LayoutAplikasiProps) {
                 >
                     Profil
                 </NavLink>
-                {peserta ? (
-                    <Button ukuran="sm" variant="secondary" onClick={onKeluar}>
+                {auth.status === "masuk" ? (
+                    <Button ukuran="sm" variant="secondary" onClick={keluarDariAkun}>
                         Keluar
                     </Button>
                 ) : (

@@ -14,3 +14,5 @@ export type LoginResponse = Skema["LoginResponse"];
 export type JurnalListResponse = Skema["JurnalListResponse"];
 export type JurnalResponse = Skema["JurnalResponse"];
 export type JurnalListTotalResponse = Skema["JurnalListTotalResponse"];
+export type PesertaResponse = Skema["PesertaResponse"];
+export type RefreshResponse = Skema["RefreshResponse"];
