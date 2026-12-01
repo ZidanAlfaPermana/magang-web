@@ -12,3 +12,12 @@ export function ambilTujuan(state: unknown, bawaan: string = "/jurnal"): string 
 
     return tidakAman ? bawaan : dari;
 }
+
+export function adalahSesiBerakhir(state: unknown): boolean {
+    return (
+        typeof state === "object" &&
+        state !== null &&
+        "sesiBerakhir" in state &&
+        state.sesiBerakhir === true
+    );
+}

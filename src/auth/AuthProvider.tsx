@@ -34,7 +34,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }, []);
 
     useEffect(() => {
-        setSesiBerakhirHandler(() => setAuth({ status: "keluar" }));
+        setSesiBerakhirHandler(() => setAuth({ status: "keluar", sesiBerakhir: true }));
         return () => setSesiBerakhirHandler(null);
     }, []);
 

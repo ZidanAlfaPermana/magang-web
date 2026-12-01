@@ -30,7 +30,7 @@ export function RutePrivat() {
                 <Navigate
                     to="/login"
                     replace
-                    state={{ dari: lokasi.pathname + lokasi.search }}
+                    state={{ dari: lokasi.pathname + lokasi.search, sesiBerakhir: auth.sesiBerakhir === true }}
                 />
             );
 

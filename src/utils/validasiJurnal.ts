@@ -5,6 +5,11 @@ export interface FormReviewState {
     catatan: string;
 }
 
+export interface FormReviewState {
+    status: StatusReview;
+    catatan: string;
+}
+
 export type FormReviewErrors = Partial<Record<keyof FormReviewState, string>>;
 
 export function validasiReview(nilai: FormReviewState): FormReviewErrors {

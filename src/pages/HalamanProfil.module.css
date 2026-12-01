@@ -1,0 +1,3 @@
+.daftar { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.daftar dt { font-weight: 600; }
+.daftar dd { margin: 0; overflow-wrap: anywhere; }

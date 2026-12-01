@@ -55,6 +55,49 @@ src/
 
 ---
 
+## Arsitektur Autentikasi
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (React)
+    participant S as Server (Express)
+    B->>S: POST /login (email, password)
+    S-->>B: 200 accessToken dan peserta, Set-Cookie refreshToken (httpOnly)
+    Note over B: accessToken disimpan di memori
+    B->>S: GET /jurnal/me (Authorization Bearer)
+    S-->>B: 401 TOKEN_EXPIRED
+    B->>S: POST /refresh (cookie ikut otomatis)
+    S-->>B: 200 accessToken baru
+    B->>S: GET /jurnal/me (token baru)
+    S-->>B: 200 data
+    B->>S: POST /logout (cookie)
+    S-->>B: 204 dan cookie dihapus
+```
+
+- **Access token** (15 menit) di memori JavaScript. Hilang saat reload, dipulihkan lewat `/refresh`.
+- **Refresh token** (7 hari) di cookie httpOnly. Tidak pernah dibaca JavaScript.
+- Penyegaran otomatis memakai single-flight: banyak permintaan yang gagal bersamaan hanya memicu satu `POST /refresh`.
+
+---
+
+## Akun Uji
+
+| Peran | Email | Password |
+|---|---|---|
+| Peserta | peserta@mail.com | Rahasia123 |
+| Mentor | mentor@mail.com | Rahasia123 |
+
+---
+
+## Menguji Penyegaran Token
+
+1. Di `.env` repo API, set `JWT_ACCESS_EXPIRES_IN=10s` dan restart backend.
+2. Login, tunggu lebih dari 10 detik, lalu buka halaman Jurnal.
+3. Di tab Network terlihat 401, `POST /refresh`, lalu permintaan diulang dengan hasil 200.
+4. Kembalikan nilainya ke `15m`.
+
+---
+
 ## Efek atau bukan?
 
 | Kasus | Jawaban | Alasan |
@@ -77,7 +120,7 @@ src/
 | finally mengosongkan sedangRefresh         | Berhasil atau gagal, penyegaran berikutnya (misalnya 15 menit lagi) tetap bisa berjalan.                                                                                                                                        |
 | Permintaan diulang tepat satu kali         | Mencegah loop, dan Jika masih gagal, error aslinya diteruskan.                                                                                                                                        |
 | Hanya 401 yang mengakhiri sesi             | Jaringan putus tidak berarti pengguna harus logout.                                                                                                                                        |
-| Klien API memberi tahu lewat handler                                          | Klien API tidak mengenal React dan tidak memanggil setState.                                                                                                                                        |
+| Klien API memberi tahu lewat handler       | Klien API tidak mengenal React dan tidak memanggil setState.                                                                                                                                        |
 
 
 ---

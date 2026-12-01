@@ -6,7 +6,7 @@ export type Peran = Peserta["role"];
 
 export type StatusAuth =
     | { status: "memeriksa" }
-    | { status: "keluar" }
+    | { status: "keluar"; sesiBerakhir?: boolean }
     | { status: "masuk"; pengguna: Peserta }
     | { status: "galat"; error: ApiError };
 
