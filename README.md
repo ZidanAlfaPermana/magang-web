@@ -68,6 +68,20 @@ src/
 
 ---
 
+## Keputusan Desain
+
+| Keputusan                                  | Alasan                                                                                                                                  |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| refreshSekali memakai kirim, bukan request | Jika memakai request, kegagalan penyegaran (yang bisa berkode TOKEN_EXPIRED juga) memicu penyegaran lagi, jadi lingkaran tak berujung. |
+| Hanya TOKEN_EXPIRED yang memicu penyegaran | UNAUTHORIZED berarti token hilang atau login salah, dan menyegarkan tidak akan membantu.                                                                                                                                        |
+| finally mengosongkan sedangRefresh         | Berhasil atau gagal, penyegaran berikutnya (misalnya 15 menit lagi) tetap bisa berjalan.                                                                                                                                        |
+| Permintaan diulang tepat satu kali         | Mencegah loop, dan Jika masih gagal, error aslinya diteruskan.                                                                                                                                        |
+| Hanya 401 yang mengakhiri sesi             | Jaringan putus tidak berarti pengguna harus logout.                                                                                                                                        |
+| Klien API memberi tahu lewat handler                                          | Klien API tidak mengenal React dan tidak memanggil setState.                                                                                                                                        |
+
+
+---
+
 ## Catatan Belajar
 
 <details>
@@ -141,7 +155,7 @@ Garis penuh adalah data yang turun lewat props, sedangkan garis putus-putus adal
 <details>
 <summary>Mengapa Key Harus Berupa ID Unik?</summary>
 
-React mengenali item lewat key. Kalau key berupa indeks, yang dikenali hanya posisinya, bukan identitas item. 
+React mengenali item lewat key. Jika key berupa indeks, yang dikenali hanya posisinya, bukan identitas item. 
 Setelah “Satu” dihapus, “Dua” pindah ke indeks 0 dan memakai key yang tadinya milik “Satu”, sehingga React memakai ulang elemen li lama beserta isi input-nya dan AAA menempel di samping “Dua”. 
 Dengan key berupa nilai unik dan stabil, React tahu elemen milik “Satu” memang dibuang dan elemen “Dua” dipertahankan beserta isinya. Itu sebabnya key harus berupa ID dari data, bukan indeks.
 </details>
@@ -193,7 +207,7 @@ Parameter property (constructor(readonly status: number)) adalah sintaks TypeScr
 <details>
 <summary>Kenapa “kosong” bukan status</summary>
 
-Kosong adalah hasil permintaan yang berhasil, bukan keadaan permintaan itu sendiri: server menjawab sukses dan datanya kebetulan tidak punya isi. Keputusan menampilkan “Belum ada jurnal” adalah urusan tampilan dan cukup dibaca dari data.daftar.length === 0. Kalau dijadikan status ketiga, hook harus memeriksa isi data, dan union bisa memuat keadaan ganjil seperti status “kosong” yang membawa data berisi.
+Kosong adalah hasil permintaan yang berhasil, bukan keadaan permintaan itu sendiri: server menjawab sukses dan datanya kebetulan tidak punya isi. Keputusan menampilkan “Belum ada jurnal” adalah urusan tampilan dan cukup dibaca dari data.daftar.length === 0. Jika dijadikan status ketiga, hook harus memeriksa isi data, dan union bisa memuat keadaan ganjil seperti status “kosong” yang membawa data berisi.
 </details>
 
 <details>
@@ -266,11 +280,18 @@ Cookie httpOnly tidak membuat XSS tidak berbahaya. Skrip jahat di dalam halamank
 <details>
 <summary>kenapa galat dibedakan dari keluar?</summary>
 
-Server yang tidak terjangkau tidak berarti pengguna tidak login. Cookie sesi mungkin masih berlaku, hanya saja kita belum bisa memastikannya. Kalau gagal memeriksa diperlakukan sebagai "keluar", pengguna yang sebenarnya masih punya sesi akan dilempar ke halaman login atau bahkan dipaksa logout hanya karena gangguan jaringan sesaat.
+Server yang tidak terjangkau tidak berarti pengguna tidak login. Cookie sesi mungkin masih berlaku, hanya saja kita belum bisa memastikannya. Jika gagal memeriksa diperlakukan sebagai "keluar", pengguna yang sebenarnya masih punya sesi akan dilempar ke halaman login atau bahkan dipaksa logout hanya karena gangguan jaringan sesaat.
 </details>
 
 <details>
 <summary>Kapan Context cocok dipakai dan kapan tidak? Kenapa status auth butuh empat keadaan, bukan hanya boolean sudahLogin?</summary>
 
 Context cocok untuk data yang dipakai banyak komponen di kedalaman berbeda dan jarang berubah, seperti status login, tema, atau bahasa, karena menghindari prop drilling. Context tidak cocok untuk semua state: setiap perubahan nilainya membuat semua konsumen render ulang, jadi state lokal seperti isi form atau saklar tetap di komponennya. Status auth butuh empat keadaan karena boolean sudahLogin tidak bisa menyatakan "belum tahu" (saat aplikasi baru dibuka dan sesi masih diperiksa) maupun "gagal memeriksa" (server mati). Tanpa keadaan memeriksa, pengguna yang sebenarnya sudah login sekejap dilempar ke halaman login. Tanpa keadaan galat, gangguan jaringan diperlakukan sebagai logout paksa.
+</details>
+
+<details>
+<summary>apa yang menjaga
+data mentor, rute di frontend atau server? Kenapa?</summary>
+
+Yang menjaga data mentor adalah server. Rute dan menu per role di frontend hanya memberi pengalaman yang masuk akal: kodenya ada di browser pengguna, dan siapa pun bisa mengetik alamat halaman, mengubah state di DevTools, atau memanggil API langsung tanpa melewati aplikasi. Server memeriksa token dan peran pada setiap permintaan, sehingga peserta yang memanggil GET /jurnal tetap ditolak dengan 403 FORBIDDEN. Karena itu halaman mentor tetap harus menangani FORBIDDEN dari API dengan baik. Frontend adalah pelayan yang sopan, server adalah satpam yang tidak bisa disuap.
 </details>

@@ -32,6 +32,14 @@ export function LayoutAplikasi() {
                 >
                     Profil
                 </NavLink>
+                {auth.status === "masuk" && auth.pengguna.role === "mentor" && (
+                    <NavLink
+                        to="/mentor/jurnal"
+                        className={({ isActive }) => cx(styles.tautan, isActive && styles.aktif)}
+                    >
+                        Panel Mentor
+                    </NavLink>
+                )}
                 {auth.status === "masuk" ? (
                     <Button ukuran="sm" variant="secondary" onClick={keluarDariAkun}>
                         Keluar
