@@ -5,6 +5,7 @@ import { setAccessToken, setSesiBerakhirHandler } from "../api/client";
 import { keApiError } from "../api/errors";
 import { AuthContext } from "./context";
 import type { StatusAuth } from "./context";
+import {useQueryClient} from "@tanstack/react-query";
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -12,6 +13,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
     const [auth, setAuth] = useState<StatusAuth>({ status: "memeriksa" });
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         let dibatalkan = false;
@@ -34,9 +36,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }, []);
 
     useEffect(() => {
-        setSesiBerakhirHandler(() => setAuth({ status: "keluar", sesiBerakhir: true }));
+        setSesiBerakhirHandler(() => {
+            queryClient.clear();
+            setAuth({ status: "keluar", sesiBerakhir: true });
+        });
         return () => setSesiBerakhirHandler(null);
-    }, []);
+    }, [queryClient]);
 
     const masuk = useCallback(async (email: string, password: string) => {
         const pengguna = await login(email, password);
@@ -46,8 +51,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const keluar = useCallback(async () => {
         await logout().catch(() => undefined);
         setAccessToken(null);
+        queryClient.clear();
         setAuth({ status: "keluar" });
-    }, []);
+    }, [queryClient]);
 
     const nilai = useMemo(() => ({ auth, masuk, keluar }), [auth, masuk, keluar]);
 

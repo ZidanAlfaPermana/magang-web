@@ -1,8 +1,10 @@
-import { useJurnalSaya } from "../../hooks/useJurnalSaya";
+import { useQueryClient } from "@tanstack/react-query";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
+import { useJurnalSaya } from "../../hooks/useJurnalSaya";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Kartu } from "../ui/Kartu";
+import { NavigasiHalaman } from "../ui/NavigasiHalaman";
 import { DaftarJurnal } from "./DaftarJurnal";
 import { FormJurnal } from "./FormJurnal";
 
@@ -12,33 +14,34 @@ interface JurnalSayaProps {
 }
 
 export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
-    const { hasil, muatUlang } = useJurnalSaya(halaman);
+    const query = useJurnalSaya(halaman);
+    const queryClient = useQueryClient();
 
     function setelahTambah() {
         onUbahHalaman(1);
-        muatUlang();
+        queryClient.invalidateQueries({ queryKey: ["jurnal"] });
     }
 
     function isiDaftar() {
-        switch (hasil.status) {
-            case "memuat":
+        switch (query.status) {
+            case "pending":
                 return <p role="status">Memuat jurnal...</p>;
 
-            case "gagal": {
-                const laporan = kodeLaporan(hasil.error);
+            case "error": {
+                const laporan = kodeLaporan(query.error);
                 return (
                     <Alert tipe="bahaya">
-                        <p>{pesanUntukPengguna(hasil.error)}</p>
+                        <p>{pesanUntukPengguna(query.error)}</p>
                         {laporan && <p>{laporan}</p>}
-                        <Button ukuran="sm" onClick={muatUlang}>
+                        <Button ukuran="sm" onClick={() => query.refetch()}>
                             Coba lagi
                         </Button>
                     </Alert>
                 );
             }
 
-            case "berhasil": {
-                const { daftar, meta } = hasil.data;
+            case "success": {
+                const { daftar, meta } = query.data;
 
                 if (daftar.length === 0) {
                     if (meta.page > 1) {
@@ -56,29 +59,9 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
 
                 return (
                     <>
+                        {query.isFetching && <p role="status">Memperbarui...</p>}
                         <DaftarJurnal jurnal={daftar} />
-                        <nav aria-label="Halaman">
-                            <Button
-                                ukuran="sm"
-                                variant="secondary"
-                                disabled={!meta.hasPrev}
-                                onClick={() => onUbahHalaman(halaman - 1)}
-                            >
-                                Sebelumnya
-                            </Button>
-                            <span>
-                                {" "}
-                                Halaman {meta.page} dari {meta.totalPages}{" "}
-                            </span>
-                            <Button
-                                ukuran="sm"
-                                variant="secondary"
-                                disabled={!meta.hasNext}
-                                onClick={() => onUbahHalaman(halaman + 1)}
-                            >
-                                Berikutnya
-                            </Button>
-                        </nav>
+                        <NavigasiHalaman meta={meta} onUbah={onUbahHalaman} />
                     </>
                 );
             }

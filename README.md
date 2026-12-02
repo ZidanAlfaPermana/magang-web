@@ -338,3 +338,10 @@ data mentor, rute di frontend atau server? Kenapa?</summary>
 
 Yang menjaga data mentor adalah server. Rute dan menu per role di frontend hanya memberi pengalaman yang masuk akal: kodenya ada di browser pengguna, dan siapa pun bisa mengetik alamat halaman, mengubah state di DevTools, atau memanggil API langsung tanpa melewati aplikasi. Server memeriksa token dan peran pada setiap permintaan, sehingga peserta yang memanggil GET /jurnal tetap ditolak dengan 403 FORBIDDEN. Karena itu halaman mentor tetap harus menangani FORBIDDEN dari API dengan baik. Frontend adalah pelayan yang sopan, server adalah satpam yang tidak bisa disuap.
 </details>
+
+<details>
+<summary>Apa bedanya status dan fetchStatus? Beri satu contoh keadaan success + fetching dan kapan itu terjadi.
+Kenapa menyalin data server ke useState itu bermasalah?</summary>
+
+status menjawab apakah kita punya data (pending, error, atau success), sedangkan fetchStatus menjawab apakah kita sedang bertanya ke server (fetching, paused, atau idle). Dua nilai itu bebas dikombinasikan. Contoh success dan fetching: data lama dari cache tampil sementara versi baru diambil di latar belakang, misalnya saat pengguna kembali ke tab yang sudah lebih dari 30 detik atau berpindah halaman dengan keepPreviousData. Karena itu layar penuh "Memuat..." hanya untuk pending, sedangkan pembaruan di latar belakang cukup indikator kecil. Menyalin data server ke useState bermasalah karena menghasilkan dua sumber kebenaran: salinan tidak ikut berubah saat cache diperbarui, jadi cepat basi, dan kita harus menyinkronkannya sendiri.
+</details>
