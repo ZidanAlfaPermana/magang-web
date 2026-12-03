@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { useJurnal } from "../../hooks/useJurnal";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
+import { useJurnal } from "../../hooks/jurnal";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { JurnalCard } from "./JurnalCard";
@@ -10,14 +10,14 @@ interface DetailJurnalProps {
 }
 
 export function DetailJurnal({ id }: DetailJurnalProps) {
-    const { hasil, muatUlang } = useJurnal(id);
+    const query = useJurnal(id);
 
-    switch (hasil.status) {
-        case "memuat":
+    switch (query.status) {
+        case "pending":
             return <p role="status">Memuat jurnal...</p>;
 
-        case "gagal": {
-            const { error } = hasil;
+        case "error": {
+            const { error } = query;
             const laporan = kodeLaporan(error);
             const bisaDicoba = error.kode !== "NOT_FOUND" && error.kode !== "FORBIDDEN";
             return (
@@ -25,7 +25,7 @@ export function DetailJurnal({ id }: DetailJurnalProps) {
                     <p>{pesanUntukPengguna(error)}</p>
                     {laporan && <p>{laporan}</p>}
                     {bisaDicoba && (
-                        <Button ukuran="sm" onClick={muatUlang}>
+                        <Button ukuran="sm" onClick={() => query.refetch()}>
                             Coba lagi
                         </Button>
                     )}
@@ -36,13 +36,13 @@ export function DetailJurnal({ id }: DetailJurnalProps) {
             );
         }
 
-        case "berhasil":
+        case "success":
             return (
                 <>
                     <p>
                         <Link to="/jurnal">Kembali ke daftar jurnal</Link>
                     </p>
-                    <JurnalCard jurnal={hasil.data} />
+                    <JurnalCard jurnal={query.data} />
                 </>
             );
     }

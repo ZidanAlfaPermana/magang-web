@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { kunciJurnal } from "../../api/kunci";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
-import { useJurnalSaya } from "../../hooks/useJurnalSaya";
+import { jurnalSayaOptions, useJurnalSaya } from "../../hooks/jurnal";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Kartu } from "../ui/Kartu";
@@ -17,9 +19,17 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
     const query = useJurnalSaya(halaman);
     const queryClient = useQueryClient();
 
+    const adaBerikutnya = query.data?.meta.hasNext;
+
+    useEffect(() => {
+        if (adaBerikutnya) {
+            queryClient.prefetchQuery(jurnalSayaOptions(halaman + 1));
+        }
+    }, [adaBerikutnya, halaman, queryClient]);
+
     function setelahTambah() {
         onUbahHalaman(1);
-        queryClient.invalidateQueries({ queryKey: ["jurnal"] });
+        queryClient.invalidateQueries({ queryKey: kunciJurnal.semua() });
     }
 
     function isiDaftar() {
@@ -61,7 +71,11 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
                     <>
                         {query.isFetching && <p role="status">Memperbarui...</p>}
                         <DaftarJurnal jurnal={daftar} />
-                        <NavigasiHalaman meta={meta} onUbah={onUbahHalaman} />
+                        <NavigasiHalaman
+                            meta={meta}
+                            onUbah={onUbahHalaman}
+                            tunggu={query.isPlaceholderData}
+                        />
                     </>
                 );
             }

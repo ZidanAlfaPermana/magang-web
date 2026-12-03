@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
 import type { StatusReview } from "../../api/types";
-import { useJurnalMentor } from "../../hooks/useJurnalMentor";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { NavigasiHalaman } from "../ui/NavigasiHalaman";
@@ -11,6 +10,9 @@ import type { PilihanFilter } from "./FilterJurnal";
 import { FormReview } from "./FormReview";
 import { JurnalCard } from "./JurnalCard";
 import styles from "./DaftarJurnal.module.css";
+import { useQueryClient } from "@tanstack/react-query";
+import { kunciJurnal } from "../../api/kunci";
+import { useJurnalMentor } from "../../hooks/jurnal";
 
 interface PanelMentorProps {
     halaman: number;
@@ -20,21 +22,22 @@ interface PanelMentorProps {
 }
 
 export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: PanelMentorProps) {
-    const { hasil, muatUlang } = useJurnalMentor(halaman, status);
+    const query = useJurnalMentor({ halaman, status });
+    const queryClient = useQueryClient();
     const [direview, setDireview] = useState<number | null>(null);
 
     function setelahReview() {
         setDireview(null);
-        muatUlang();
+        queryClient.invalidateQueries({ queryKey: kunciJurnal.semua() });
     }
 
     function isiDaftar() {
-        switch (hasil.status) {
-            case "memuat":
+        switch (query.status) {
+            case "pending":
                 return <p role="status">Memuat jurnal...</p>;
 
-            case "gagal": {
-                const { error } = hasil;
+            case "error": {
+                const { error } = query;
                 const laporan = kodeLaporan(error);
                 const bisaDicoba = error.kode !== "FORBIDDEN";
                 return (
@@ -42,7 +45,7 @@ export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: Pa
                         <p>{pesanUntukPengguna(error)}</p>
                         {laporan && <p>{laporan}</p>}
                         {bisaDicoba && (
-                            <Button ukuran="sm" onClick={muatUlang}>
+                            <Button ukuran="sm" onClick={() => query.refetch()}>
                                 Coba lagi
                             </Button>
                         )}
@@ -53,8 +56,8 @@ export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: Pa
                 );
             }
 
-            case "berhasil": {
-                const { daftar, meta } = hasil.data;
+            case "success": {
+                const { daftar, meta } = query.data;
 
                 if (daftar.length === 0) {
                     if (meta.page > 1) {
@@ -100,7 +103,7 @@ export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: Pa
                                 </li>
                             ))}
                         </ul>
-                        <NavigasiHalaman meta={meta} onUbah={onUbahHalaman} />
+                        <NavigasiHalaman meta={meta} onUbah={onUbahHalaman} tunggu={query.isPlaceholderData} />
                     </>
                 );
             }

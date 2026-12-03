@@ -341,7 +341,7 @@ Yang menjaga data mentor adalah server. Rute dan menu per role di frontend hanya
 
 <details>
 <summary>Apa bedanya status dan fetchStatus? Beri satu contoh keadaan success + fetching dan kapan itu terjadi.
-Kenapa menyalin data server ke useState itu bermasalah?</summary>
+Kenapa menyalin data server ke useState itu bermasalah?npm run lint</summary>
 
 status menjawab apakah kita punya data (pending, error, atau success), sedangkan fetchStatus menjawab apakah kita sedang bertanya ke server (fetching, paused, atau idle). Dua nilai itu bebas dikombinasikan. Contoh success dan fetching: data lama dari cache tampil sementara versi baru diambil di latar belakang, misalnya saat pengguna kembali ke tab yang sudah lebih dari 30 detik atau berpindah halaman dengan keepPreviousData. Karena itu layar penuh "Memuat..." hanya untuk pending, sedangkan pembaruan di latar belakang cukup indikator kecil. Menyalin data server ke useState bermasalah karena menghasilkan dua sumber kebenaran: salinan tidak ikut berubah saat cache diperbarui, jadi cepat basi, dan kita harus menyinkronkannya sendiri.
 </details>

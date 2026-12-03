@@ -4,15 +4,16 @@ import { Button } from "./Button";
 interface NavigasiHalamanProps {
     meta: PaginationMeta;
     onUbah: (halaman: number) => void;
+    tunggu?: boolean;
 }
 
-export function NavigasiHalaman({ meta, onUbah }: NavigasiHalamanProps) {
+export function NavigasiHalaman({ meta, onUbah, tunggu = false }: NavigasiHalamanProps) {
     return (
         <nav aria-label="Halaman">
             <Button
                 ukuran="sm"
                 variant="secondary"
-                disabled={!meta.hasPrev}
+                disabled={!meta.hasPrev || tunggu}
                 onClick={() => onUbah(meta.page - 1)}
             >
                 Sebelumnya
@@ -24,7 +25,7 @@ export function NavigasiHalaman({ meta, onUbah }: NavigasiHalamanProps) {
             <Button
                 ukuran="sm"
                 variant="secondary"
-                disabled={!meta.hasNext}
+                disabled={!meta.hasNext || tunggu}
                 onClick={() => onUbah(meta.page + 1)}
             >
                 Berikutnya

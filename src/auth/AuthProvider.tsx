@@ -43,10 +43,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return () => setSesiBerakhirHandler(null);
     }, [queryClient]);
 
-    const masuk = useCallback(async (email: string, password: string) => {
-        const pengguna = await login(email, password);
-        setAuth({ status: "masuk", pengguna });
-    }, []);
+    const masuk = useCallback(
+        async (email: string, password: string) => {
+            const pengguna = await login(email, password);
+            queryClient.clear();
+            setAuth({ status: "masuk", pengguna });
+        },
+        [queryClient]
+    );
 
     const keluar = useCallback(async () => {
         await logout().catch(() => undefined);
