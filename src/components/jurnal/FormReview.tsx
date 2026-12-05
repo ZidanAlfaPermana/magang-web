@@ -1,9 +1,8 @@
 import { useState } from "react";
 import type { ChangeEventHandler, FormEventHandler } from "react";
-import { reviewJurnal } from "../../api/jurnal";
-import { keApiError } from "../../api/errors";
 import type { Jurnal, StatusReview } from "../../api/types";
-import type { StatusKirim } from "../../hooks/status";
+import { useReviewJurnal } from "../../hooks/jurnal";
+import type { ParamReview } from "../../hooks/jurnal";
 import { ringkasGagal } from "../../utils/detailError";
 import { validasiReview } from "../../utils/validasiJurnal";
 import type { FormReviewErrors, FormReviewState } from "../../utils/validasiJurnal";
@@ -23,26 +22,26 @@ export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
     const [status, setStatus] = useState<StatusReview>("sudah");
     const [catatan, setCatatan] = useState(jurnal.catatan ?? "");
     const [errorsKlien, setErrorsKlien] = useState<FormReviewErrors>({});
-    const [kirimStatus, setKirimStatus] = useState<StatusKirim>({ status: "diam" });
+    const review = useReviewJurnal();
 
-    const gagal = kirimStatus.status === "gagal" ? ringkasGagal(kirimStatus.error, KOLOM_REVIEW) : null;
+    const gagal = review.error ? ringkasGagal(review.error, KOLOM_REVIEW) : null;
     const errors: FormReviewErrors = { ...gagal?.kolom, ...errorsKlien };
 
     function pilihStatus(baru: StatusReview) {
         setStatus(baru);
         setErrorsKlien({});
-        setKirimStatus((s) => (s.status === "gagal" ? { status: "diam" } : s));
+        if (review.isError) review.reset();
     }
 
     const ubahCatatan: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (e) => {
         setCatatan(e.target.value);
         setErrorsKlien({});
-        setKirimStatus((s) => (s.status === "gagal" ? { status: "diam" } : s));
+        if (review.isError) review.reset();
     };
 
     const kirim: FormEventHandler<HTMLFormElement> = async (e) => {
         e.preventDefault();
-        if (kirimStatus.status === "mengirim") return;
+        if (review.isPending) return;
 
         const hasil = validasiReview({ status, catatan });
         setErrorsKlien(hasil);
@@ -54,15 +53,16 @@ export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
             return;
         }
 
-        setKirimStatus({ status: "mengirim" });
+        const param: ParamReview =
+            status === "sudah"
+                ? { id: jurnal.id, statusReview: "sudah", catatan: catatan.trim() }
+                : { id: jurnal.id, statusReview: "belum", catatan: catatan.trim() || undefined };
+
         try {
-            await reviewJurnal(jurnal.id, {
-                statusReview: status,
-                catatan: catatan.trim() || undefined,
-            });
+            await review.mutateAsync(param);
             onBerhasil();
-        } catch (err) {
-            setKirimStatus({ status: "gagal", error: keApiError(err) });
+        } catch {
+            return;
         }
     };
 
@@ -105,8 +105,8 @@ export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
                 onUbah={ubahCatatan}
                 error={errors.catatan}
             />
-            <Button type="submit" ukuran="sm" disabled={kirimStatus.status === "mengirim"}>
-                {kirimStatus.status === "mengirim" ? "Menyimpan..." : "Simpan review"}
+            <Button type="submit" ukuran="sm" disabled={review.isPending}>
+                {review.isPending ? "Menyimpan..." : "Simpan review"}
             </Button>
             <Button variant="secondary" ukuran="sm" onClick={onBatal}>
                 Batal

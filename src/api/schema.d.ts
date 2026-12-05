@@ -1255,6 +1255,7 @@ export interface components {
             hambatan?: string;
             /** Format: uri */
             linkCommit?: string;
+            rencanaBesok?: string;
             lampiran?: components["schemas"]["Lampiran"][];
         };
         UpdateJurnalRequest: {
