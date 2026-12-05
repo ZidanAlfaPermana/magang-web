@@ -345,3 +345,15 @@ Kenapa menyalin data server ke useState itu bermasalah?npm run lint</summary>
 
 status menjawab apakah kita punya data (pending, error, atau success), sedangkan fetchStatus menjawab apakah kita sedang bertanya ke server (fetching, paused, atau idle). Dua nilai itu bebas dikombinasikan. Contoh success dan fetching: data lama dari cache tampil sementara versi baru diambil di latar belakang, misalnya saat pengguna kembali ke tab yang sudah lebih dari 30 detik atau berpindah halaman dengan keepPreviousData. Karena itu layar penuh "Memuat..." hanya untuk pending, sedangkan pembaruan di latar belakang cukup indikator kecil. Menyalin data server ke useState bermasalah karena menghasilkan dua sumber kebenaran: salinan tidak ikut berubah saat cache diperbarui, jadi cepat basi, dan kita harus menyinkronkannya sendiri.
 </details>
+
+<details>
+<summary>Kenapa mutation tidak diulang otomatis?</summary>
+
+Query hanya membaca, jadi mengulanginya tidak mengubah apa pun di server. Mutation mengubah data, dan mengulangnya diam-diam bisa membuat aksi yang sama terjadi dua kali, misalnya jurnal yang sama tersimpan berkali-kali kalau permintaan pertama sebenarnya sudah berhasil tetapi responsnya hilang. Karena itu retry bawaan mutation adalah 0, dan pengulangan harus keputusan pengguna lewat tombol.
+</details>
+
+<details>
+<summary>Kenapa validasi di klien tidak menggantikan validasi di server? Beri satu contoh aturan yang hanya server yang bisa memeriksa, dan jelaskan bagaimana aplikasimu menampilkan error tersebut.</summary>
+
+Query membaca data dan berjalan otomatis, hasilnya di-cache, dan boleh diulang kapan saja karena tidak mengubah apa pun di server. Mutation mengubah data: ia hanya berjalan saat dipanggil, tidak di-cache, dan tidak diulang otomatis. Menambah jurnal tidak boleh diulang diam-diam karena permintaan pertama mungkin sebenarnya sudah berhasil sehingga pengulangan membuat jurnal ganda, sedangkan mengambil daftar aman diulang karena hasilnya selalu sama. Pembaruan optimistis berbahaya untuk aksi yang sering ditolak server (validasi rumit) atau yang berakibat serius, karena pengguna sempat melihat hasil palsu yang harus ditarik kembali. Karena itu ia hanya cocok untuk aksi yang hampir selalu berhasil dan mudah dibatalkan, dan wajib punya rollback.
+</details>

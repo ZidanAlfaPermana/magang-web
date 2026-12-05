@@ -10,8 +10,6 @@ import type { PilihanFilter } from "./FilterJurnal";
 import { FormReview } from "./FormReview";
 import { JurnalCard } from "./JurnalCard";
 import styles from "./DaftarJurnal.module.css";
-import { useQueryClient } from "@tanstack/react-query";
-import { kunciJurnal } from "../../api/kunci";
 import { useJurnalMentor } from "../../hooks/jurnal";
 
 interface PanelMentorProps {
@@ -23,12 +21,10 @@ interface PanelMentorProps {
 
 export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: PanelMentorProps) {
     const query = useJurnalMentor({ halaman, status });
-    const queryClient = useQueryClient();
     const [direview, setDireview] = useState<number | null>(null);
 
     function setelahReview() {
         setDireview(null);
-        queryClient.invalidateQueries({ queryKey: kunciJurnal.semua() });
     }
 
     function isiDaftar() {

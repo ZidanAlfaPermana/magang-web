@@ -22,4 +22,6 @@ export const kunciJurnal = {
         "detail",
         id,
     ],
+    sayaSemua: (): readonly ["jurnal", "saya"] => ["jurnal", "saya"],
+    mentorSemua: (): readonly ["jurnal", "mentor"] => ["jurnal", "mentor"],
 };

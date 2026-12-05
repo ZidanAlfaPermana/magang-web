@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { kunciJurnal } from "../../api/kunci";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
 import { jurnalSayaOptions, useJurnalSaya } from "../../hooks/jurnal";
 import { Alert } from "../ui/Alert";
@@ -29,7 +28,6 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
 
     function setelahTambah() {
         onUbahHalaman(1);
-        queryClient.invalidateQueries({ queryKey: kunciJurnal.semua() });
     }
 
     function isiDaftar() {
