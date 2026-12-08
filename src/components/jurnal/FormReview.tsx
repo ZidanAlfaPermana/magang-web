@@ -1,11 +1,13 @@
-import { useState } from "react";
-import type { ChangeEventHandler, FormEventHandler } from "react";
-import type { Jurnal, StatusReview } from "../../api/types";
+import { useForm } from "react-hook-form";
+import type { Path } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { keApiError } from "../../api/errors";
+import type { Jurnal } from "../../api/types";
 import { useReviewJurnal } from "../../hooks/jurnal";
 import type { ParamReview } from "../../hooks/jurnal";
-import { ringkasGagal } from "../../utils/detailError";
-import { validasiReview } from "../../utils/validasiJurnal";
-import type { FormReviewErrors, FormReviewState } from "../../utils/validasiJurnal";
+import { skemaFormReview } from "../../schema/review";
+import type { NilaiFormReview } from "../../schema/review";
+import { terapkanErrorServer } from "../../utils/errorForm";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Kolom } from "../ui/Kolom";
@@ -16,97 +18,61 @@ interface FormReviewProps {
     onBatal: () => void;
 }
 
-const KOLOM_REVIEW: ReadonlyArray<keyof FormReviewState> = ["status", "catatan"];
+const KOLOM_REVIEW: ReadonlyArray<Path<NilaiFormReview>> = ["statusReview", "catatan"];
+
+function keParamReview(id: number, nilai: NilaiFormReview): ParamReview {
+    return nilai.statusReview === "sudah"
+        ? { id, statusReview: "sudah", catatan: nilai.catatan }
+        : { id, statusReview: "belum", catatan: nilai.catatan === "" ? undefined : nilai.catatan };
+}
 
 export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
-    const [status, setStatus] = useState<StatusReview>("sudah");
-    const [catatan, setCatatan] = useState(jurnal.catatan ?? "");
-    const [errorsKlien, setErrorsKlien] = useState<FormReviewErrors>({});
     const review = useReviewJurnal();
 
-    const gagal = review.error ? ringkasGagal(review.error, KOLOM_REVIEW) : null;
-    const errors: FormReviewErrors = { ...gagal?.kolom, ...errorsKlien };
+    const {
+        register,
+        handleSubmit,
+        setError,
+        watch,
+        formState: { errors, isSubmitting },
+    } = useForm<NilaiFormReview>({
+        resolver: zodResolver(skemaFormReview),
+        defaultValues: { statusReview: "sudah", catatan: jurnal.catatan ?? "" },
+    });
 
-    function pilihStatus(baru: StatusReview) {
-        setStatus(baru);
-        setErrorsKlien({});
-        if (review.isError) review.reset();
-    }
+    const status = watch("statusReview");
 
-    const ubahCatatan: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (e) => {
-        setCatatan(e.target.value);
-        setErrorsKlien({});
-        if (review.isError) review.reset();
-    };
-
-    const kirim: FormEventHandler<HTMLFormElement> = async (e) => {
-        e.preventDefault();
-        if (review.isPending) return;
-
-        const hasil = validasiReview({ status, catatan });
-        setErrorsKlien(hasil);
-        if (hasil.catatan) {
-            const elemen = e.currentTarget.elements.namedItem("catatan");
-            if (elemen instanceof HTMLElement) {
-                elemen.focus();
-            }
-            return;
-        }
-
-        const param: ParamReview =
-            status === "sudah"
-                ? { id: jurnal.id, statusReview: "sudah", catatan: catatan.trim() }
-                : { id: jurnal.id, statusReview: "belum", catatan: catatan.trim() || undefined };
-
+    const kirim = handleSubmit(async (nilai) => {
         try {
-            await review.mutateAsync(param);
+            await review.mutateAsync(keParamReview(jurnal.id, nilai));
             onBerhasil();
-        } catch {
-            return;
+        } catch (err) {
+            terapkanErrorServer(keApiError(err), setError, KOLOM_REVIEW);
         }
-    };
+    });
 
     return (
         <form onSubmit={kirim} noValidate>
-            {gagal !== null && gagal.umum.length > 0 && (
+            {errors.root?.server?.message && (
                 <Alert tipe="bahaya">
-                    {gagal.umum.map((pesan) => (
-                        <p key={pesan}>{pesan}</p>
-                    ))}
-                    {gagal.laporan && <p>{gagal.laporan}</p>}
+                    <p>{errors.root.server.message}</p>
                 </Alert>
             )}
-            <div role="radiogroup" aria-label="Status review">
-                <label>
-                    <input
-                        type="radio"
-                        name="statusReview"
-                        checked={status === "sudah"}
-                        onChange={() => pilihStatus("sudah")}
-                    />
-                    Sudah direview
-                </label>
-                <label>
-                    <input
-                        type="radio"
-                        name="statusReview"
-                        checked={status === "belum"}
-                        onChange={() => pilihStatus("belum")}
-                    />
-                    Belum direview
-                </label>
-            </div>
-            {errors.status && <p role="alert">{errors.status}</p>}
+            <label htmlFor="statusReview">Status review</label>
+            <select id="statusReview" {...register("statusReview")}>
+                <option value="sudah">Sudah direview</option>
+                <option value="belum">Kembalikan ke belum</option>
+            </select>
+            {errors.statusReview?.message && <p role="alert">{errors.statusReview.message}</p>}
             <Kolom
                 nama="catatan"
-                label={status === "sudah" ? "Catatan (wajib, minimal 5 karakter)" : "Catatan (opsional)"}
+                label={status === "sudah" ? "Catatan (wajib)" : "Catatan (opsional)"}
                 jenis="textarea"
-                nilai={catatan}
-                onUbah={ubahCatatan}
-                error={errors.catatan}
+                registrasi={register("catatan")}
+                error={errors.catatan?.message}
             />
-            <Button type="submit" ukuran="sm" disabled={review.isPending}>
-                {review.isPending ? "Menyimpan..." : "Simpan review"}
+            <Button type="submit" ukuran="sm" disabled={isSubmitting}>
+                {isSubmitting ? "Menyimpan..." : "Simpan review"}
             </Button>
             <Button variant="secondary" ukuran="sm" onClick={onBatal}>
                 Batal

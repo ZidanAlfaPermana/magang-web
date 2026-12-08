@@ -357,3 +357,9 @@ Query hanya membaca, jadi mengulanginya tidak mengubah apa pun di server. Mutati
 
 Query membaca data dan berjalan otomatis, hasilnya di-cache, dan boleh diulang kapan saja karena tidak mengubah apa pun di server. Mutation mengubah data: ia hanya berjalan saat dipanggil, tidak di-cache, dan tidak diulang otomatis. Menambah jurnal tidak boleh diulang diam-diam karena permintaan pertama mungkin sebenarnya sudah berhasil sehingga pengulangan membuat jurnal ganda, sedangkan mengambil daftar aman diulang karena hasilnya selalu sama. Pembaruan optimistis berbahaya untuk aksi yang sering ditolak server (validasi rumit) atau yang berakibat serius, karena pengguna sempat melihat hasil palsu yang harus ditarik kembali. Karena itu ia hanya cocok untuk aksi yang hampir selalu berhasil dan mudah dibatalkan, dan wajib punya rollback.
 </details>
+
+<details>
+<summary></summary>
+
+Validasi di klien hanya kenyamanan agar pengguna tidak menunggu server untuk kesalahan sederhana. Aturannya bisa menyimpang dari server, pengguna bisa melewati form dan memanggil API langsung, dan ada aturan yang hanya server yang bisa memeriksa, misalnya hak akses: hanya mentor yang boleh me-review. Kalau peserta memanggil endpoint review, server menjawab 403 FORBIDDEN, dan terapkanErrorServer menampilkannya sebagai pesan umum di atas form ("Kamu tidak memiliki akses untuk aksi ini."). Error validasi 422 untuk kolom yang ada di form ditampilkan langsung di bawah kolomnya. Karena itu form yang baik selalu siap menampilkan error dari server dengan rapi.
+</details>
