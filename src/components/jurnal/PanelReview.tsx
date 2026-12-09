@@ -1,14 +1,15 @@
-import { useId, useRef, useState } from "react";
-import type { ChangeEventHandler, FormEventHandler } from "react";
-import { Button } from "../ui/Button";
-import { validasiReview } from "../../utils/validasiJurnal";
-import type { FormReviewErrors } from "../../utils/validasiJurnal";
+import { useId } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { skemaFormReview } from "../../schema/review";
+import type { NilaiFormReview } from "../../schema/review";
 import type { Jurnal, StatusReview } from "../../api/types";
+import { Button } from "../ui/Button";
 import styles from "../ui/Form.module.css";
 
 interface PanelReviewProps {
     jurnal: Jurnal;
-    onSimpan: (status: StatusReview, catatan: string) => void;
+    onSimpan: (status: StatusReview, catatan: string) => void | Promise<void>;
     onBatal: () => void;
 }
 
@@ -16,73 +17,57 @@ export function PanelReview({ jurnal, onSimpan, onBatal }: PanelReviewProps) {
     const idDasar = useId();
     const idCatatan = `${idDasar}-catatan`;
     const idError = `${idDasar}-error`;
-    const catatanRef = useRef<HTMLTextAreaElement>(null);
-    const [status, setStatus] = useState<StatusReview>("sudah");
-    const [catatan, setCatatan] = useState(jurnal.catatan ?? "");
-    const [errors, setErrors] = useState<FormReviewErrors>({});
 
-    const ubahCatatan: ChangeEventHandler<HTMLTextAreaElement> = (e) => {
-        setCatatan(e.target.value);
-        setErrors({});
-    };
+    const {
+        register,
+        handleSubmit,
+        control,
+        formState: { errors, isSubmitting },
+    } = useForm<NilaiFormReview>({
+        resolver: zodResolver(skemaFormReview),
+        defaultValues: {
+            statusReview: "sudah",
+            catatan: jurnal.catatan ?? "",
+        },
+    });
 
-    const kirim: FormEventHandler<HTMLFormElement> = (e) => {
-        e.preventDefault();
+    const statusReview = useWatch({ control, name: "statusReview" });
 
-        const hasil = validasiReview({ status, catatan });
-        setErrors(hasil);
-
-        if (hasil.catatan) {
-            catatanRef.current?.focus();
-            return;
-        }
-
-        onSimpan(status, catatan);
-    };
+    const kirim = handleSubmit(async (nilai) => {
+        await onSimpan(nilai.statusReview, nilai.catatan);
+    });
 
     return (
         <form onSubmit={kirim} noValidate>
             <div role="radiogroup" aria-label="Status review">
                 <label>
-                    <input
-                        type="radio"
-                        name={`${idDasar}-status`}
-                        checked={status === "sudah"}
-                        onChange={() => setStatus("sudah")}
-                    />
+                    <input type="radio" value="sudah" {...register("statusReview")} />
                     Sudah direview
                 </label>
                 <label>
-                    <input
-                        type="radio"
-                        name={`${idDasar}-status`}
-                        checked={status === "belum"}
-                        onChange={() => setStatus("belum")}
-                    />
+                    <input type="radio" value="belum" {...register("statusReview")} />
                     Belum direview
                 </label>
             </div>
 
             <div className={styles.kolom}>
                 <label htmlFor={idCatatan}>
-                    {status === "sudah" ? "Catatan (wajib, minimal 5 karakter)" : "Catatan (opsional)"}
+                    {statusReview === "sudah" ? "Catatan (wajib, minimal 5 karakter)" : "Catatan (opsional)"}
                 </label>
                 <textarea
-                    ref={catatanRef}
                     id={idCatatan}
-                    value={catatan}
-                    onChange={ubahCatatan}
+                    {...register("catatan")}
                     aria-invalid={errors.catatan ? true : undefined}
                     aria-describedby={errors.catatan ? idError : undefined}
                 />
-                {errors.catatan && (
+                {errors.catatan?.message && (
                     <p id={idError} role="alert" className={styles.error}>
-                        {errors.catatan}
+                        {errors.catatan.message}
                     </p>
                 )}
             </div>
 
-            <Button type="submit" ukuran="sm">
+            <Button type="submit" ukuran="sm" disabled={isSubmitting}>
                 Simpan review
             </Button>
             <Button variant="secondary" ukuran="sm" onClick={onBatal}>

@@ -89,6 +89,42 @@ sequenceDiagram
 
 ---
 
+## Arsitektur Data
+
+### Kunci query
+
+Semua kunci dibuat oleh `kunciJurnal` (`src/api/kunci.ts`) dan memuat semua parameter yang memengaruhi hasil.
+
+| Kunci | Hook | Dipakai di |
+|---|---|---|
+| `["jurnal","saya",{halaman}]` | `useJurnalSaya` | `/jurnal` |
+| `["jurnal","mentor",{halaman,status}]` | `useJurnalMentor` | `/mentor/jurnal` |
+| `["jurnal","detail",id]` | `useJurnal` | `/jurnal/:id` |
+
+### staleTime dan retry
+
+- `staleTime` 30 detik untuk semua query jurnal: daftar berubah oleh aksi pengguna sendiri, tetapi tidak perlu diambil ulang di setiap kunjungan. Perubahan penting ditangani lewat invalidasi.
+- `retry`: error 4xx tidak diulang karena hasilnya sama. Jaringan putus dan 5xx diulang paling banyak dua kali lagi. Mutation tidak pernah diulang otomatis.
+- `placeholderData: keepPreviousData` dan prefetch halaman berikutnya untuk pagination tanpa kedip.
+
+### Mutation ke invalidasi
+
+| Mutation | Invalidasi | Alasan |
+|---|---|---|
+| `useBuatJurnal` | `saya` dan `mentor` (semua), lalu halaman 1 diambil ulang | jurnal baru muncul di daftar pemilik dan mentor |
+| `useReviewJurnal` | `mentor` (semua) dan `detail(id)` | status dan catatan berubah di daftar mentor dan halaman detail |
+
+### Pembersihan cache
+
+`queryClient.clear()` dipanggil saat masuk, keluar, dan sesi berakhir (`AuthProvider`), supaya data akun sebelumnya tidak bocor ke akun berikutnya.
+
+### Form dan error
+
+Form memakai React Hook Form dan Zod, tipe dari `z.infer`. Error 422 dipetakan ke kolom lewat `terapkanErrorServer`, error lain tampil di atas form, dan isi form tidak hilang saat gagal.
+
+
+---
+
 ## Menguji Penyegaran Token
 
 1. Di `.env` repo API, set `JWT_ACCESS_EXPIRES_IN=10s` dan restart backend.

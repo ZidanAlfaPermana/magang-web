@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { keApiError } from "../../api/errors";
@@ -32,15 +32,18 @@ export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
     const {
         register,
         handleSubmit,
+        control,
         setError,
-        watch,
         formState: { errors, isSubmitting },
     } = useForm<NilaiFormReview>({
         resolver: zodResolver(skemaFormReview),
-        defaultValues: { statusReview: "sudah", catatan: jurnal.catatan ?? "" },
+        defaultValues: {
+            statusReview: "sudah",
+            catatan: jurnal.catatan ?? "",
+        },
     });
 
-    const status = watch("statusReview");
+    const status = useWatch({control, name: "statusReview"});
 
     const kirim = handleSubmit(async (nilai) => {
         try {

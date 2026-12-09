@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
 import { jurnalSayaOptions, useJurnalSaya } from "../../hooks/jurnal";
@@ -7,7 +8,6 @@ import { Button } from "../ui/Button";
 import { Kartu } from "../ui/Kartu";
 import { NavigasiHalaman } from "../ui/NavigasiHalaman";
 import { DaftarJurnal } from "./DaftarJurnal";
-import { FormJurnal } from "./FormJurnal";
 
 interface JurnalSayaProps {
     halaman: number;
@@ -25,10 +25,6 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
             queryClient.prefetchQuery(jurnalSayaOptions(halaman + 1));
         }
     }, [adaBerikutnya, halaman, queryClient]);
-
-    function setelahTambah() {
-        onUbahHalaman(1);
-    }
 
     function isiDaftar() {
         switch (query.status) {
@@ -81,11 +77,12 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
     }
 
     return (
-        <>
-            <Kartu judul="Tulis Jurnal">
-                <FormJurnal onBerhasil={setelahTambah} />
-            </Kartu>
-            <Kartu judul="Jurnal Saya">{isiDaftar()}</Kartu>
-        </>
+        <Kartu judul="Jurnal Saya">
+            <p>
+                <Link to="/jurnal/baru">Tulis jurnal baru</Link>
+            </p>
+            {query.fetchStatus === "paused" && <p role="status">Menunggu koneksi...</p>}
+            {isiDaftar()}
+        </Kartu>
     );
 }

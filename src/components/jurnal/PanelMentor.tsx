@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
 import type { StatusReview } from "../../api/types";
@@ -7,10 +6,12 @@ import { Button } from "../ui/Button";
 import { NavigasiHalaman } from "../ui/NavigasiHalaman";
 import { FilterJurnal } from "./FilterJurnal";
 import type { PilihanFilter } from "./FilterJurnal";
-import { FormReview } from "./FormReview";
 import { JurnalCard } from "./JurnalCard";
 import styles from "./DaftarJurnal.module.css";
-import { useJurnalMentor } from "../../hooks/jurnal";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { jurnalMentorOptions, useJurnalMentor } from "../../hooks/jurnal";
+import {PanelReview} from "./PanelReview.tsx";
 
 interface PanelMentorProps {
     halaman: number;
@@ -21,6 +22,14 @@ interface PanelMentorProps {
 
 export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: PanelMentorProps) {
     const query = useJurnalMentor({ halaman, status });
+    const queryClient = useQueryClient();
+    const adaBerikutnya = query.data?.meta.hasNext;
+
+    useEffect(() => {
+        if (adaBerikutnya) {
+            queryClient.prefetchQuery(jurnalMentorOptions({ halaman: halaman + 1, status }));
+        }
+    }, [adaBerikutnya, halaman, status, queryClient]);
     const [direview, setDireview] = useState<number | null>(null);
 
     function setelahReview() {
@@ -75,15 +84,16 @@ export function PanelMentor({ halaman, status, onUbahHalaman, onUbahStatus }: Pa
 
                 return (
                     <>
+                        {query.isFetching && <p role="status">Memperbarui...</p>}
                         <ul className={styles.daftar}>
                             {daftar.map((j) => (
                                 <li key={j.id}>
                                     <p>Peserta nomor {j.pesertaId}</p>
                                     <JurnalCard jurnal={j} />
                                     {direview === j.id ? (
-                                        <FormReview
+                                        <PanelReview
                                             jurnal={j}
-                                            onBerhasil={setelahReview}
+                                            onSimpan={setelahReview}
                                             onBatal={() => setDireview(null)}
                                         />
                                     ) : (

@@ -1,12 +1,14 @@
 import { useParams } from "react-router";
 import { DetailJurnal } from "../components/jurnal/DetailJurnal";
 import { Kartu } from "../components/ui/Kartu";
+import { useJurnal } from "../hooks/jurnal";
 import { bacaNomorPositif } from "../utils/url";
 import { Halaman404 } from "./Halaman404";
 
 export function HalamanDetailJurnal() {
     const { id } = useParams<{ id: string }>();
     const nomor = bacaNomorPositif(id);
+    const query = useJurnal(nomor);
 
     if (nomor === null) {
         return <Halaman404 />;
@@ -14,7 +16,7 @@ export function HalamanDetailJurnal() {
 
     return (
         <Kartu judul="Detail Jurnal">
-            <DetailJurnal id={nomor} />
+            <DetailJurnal query={query} />
         </Kartu>
     );
 }

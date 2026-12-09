@@ -10,6 +10,7 @@ import { HalamanMentorJurnal } from "./pages/HalamanMentorJurnal";
 import { Halaman403 } from "./pages/Halaman403";
 import { Halaman404 } from "./pages/Halaman404";
 import styles from "./App.module.css";
+import { HalamanJurnalBaru } from "./pages/HalamanJurnalBaru";
 
 export default function App() {
     return (
@@ -20,6 +21,7 @@ export default function App() {
                     <Route element={<LayoutAplikasi />}>
                         <Route index element={<Navigate to="/jurnal" replace />} />
                         <Route path="jurnal" element={<HalamanJurnal />} />
+                        <Route path="jurnal/baru" element={<HalamanJurnalBaru />} />
                         <Route path="jurnal/:id" element={<HalamanDetailJurnal />} />
                         <Route path="profil" element={<HalamanProfil />} />
                         <Route path="403" element={<Halaman403 />} />

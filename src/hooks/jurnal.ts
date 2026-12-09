@@ -36,12 +36,14 @@ export function useJurnal(id: number | null) {
     return useQuery(jurnalDetailOptions(id));
 }
 
-export function useJurnalMentor(filter: FilterMentor) {
-    return useQuery({
+export const jurnalMentorOptions = (filter: FilterMentor) =>
+    queryOptions({
         queryKey: kunciJurnal.mentor(filter),
         queryFn: ({ signal }) => ambilSemuaJurnal({ ...filter, signal }),
-        placeholderData: keepPreviousData,
     });
+
+export function useJurnalMentor(filter: FilterMentor) {
+    return useQuery({ ...jurnalMentorOptions(filter), placeholderData: keepPreviousData });
 }
 
 export function useBuatJurnal() {
@@ -50,7 +52,11 @@ export function useBuatJurnal() {
     return useMutation({
         mutationFn: (data: JurnalBaru) => buatJurnal(data),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: kunciJurnal.semua() });
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: kunciJurnal.sayaSemua() }),
+                queryClient.invalidateQueries({ queryKey: kunciJurnal.mentorSemua() }),
+            ]);
+            await queryClient.refetchQueries({ queryKey: kunciJurnal.saya(1) });
         },
     });
 }

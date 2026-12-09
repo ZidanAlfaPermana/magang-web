@@ -1,17 +1,16 @@
 import { Link } from "react-router";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
-import { useJurnal } from "../../hooks/jurnal";
+import type { Jurnal } from "../../api/types";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { JurnalCard } from "./JurnalCard";
 
 interface DetailJurnalProps {
-    id: number;
+    query: UseQueryResult<Jurnal>;
 }
 
-export function DetailJurnal({ id }: DetailJurnalProps) {
-    const query = useJurnal(id);
-
+export function DetailJurnal({ query }: DetailJurnalProps) {
     switch (query.status) {
         case "pending":
             return <p role="status">Memuat jurnal...</p>;

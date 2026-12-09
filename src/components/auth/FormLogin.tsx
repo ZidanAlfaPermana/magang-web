@@ -1,81 +1,55 @@
-import { useState } from "react";
-import type { ChangeEventHandler, FormEventHandler } from "react";
+import { useForm } from "react-hook-form";
+import type { Path } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { keApiError } from "../../api/errors";
+import { pesanLogin } from "../../api/pesan";
+import { useAuth } from "../../auth/useAuth";
+import { skemaFormLogin } from "../../schema/login";
+import type { NilaiFormLogin } from "../../schema/login";
+import { terapkanErrorServer } from "../../utils/errorForm";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Kolom } from "../ui/Kolom";
-import { keApiError } from "../../api/errors";
-import { kodeLaporan, pesanLogin } from "../../api/pesan";
-import type { StatusKirim } from "../../hooks/status";
-import { petakanDetail } from "../../utils/detailError";
-import { useAuth } from "../../auth/useAuth";
 
-interface NilaiLogin {
-    email: string;
-    password: string;
-}
-
-const NILAI_AWAL: NilaiLogin = { email: "", password: "" };
-const KOLOM_LOGIN: ReadonlyArray<"email" | "password"> = ["email", "password"];
+const KOLOM_LOGIN: ReadonlyArray<Path<NilaiFormLogin>> = ["email", "password"];
 
 export function FormLogin() {
     const { masuk } = useAuth();
-    const [nilai, setNilai] = useState<NilaiLogin>(NILAI_AWAL);
-    const [status, setStatus] = useState<StatusKirim>({ status: "diam" });
 
-    const ubah: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (e) => {
-        const { name, value } = e.target;
-        setNilai((sebelumnya) => ({ ...sebelumnya, [name]: value }));
-        setStatus((s) => (s.status === "gagal" ? { status: "diam" } : s));
-    };
+    const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors, isSubmitting },
+    } = useForm<NilaiFormLogin>({
+        resolver: zodResolver(skemaFormLogin),
+        defaultValues: { email: "", password: "" },
+    });
 
-    const kirim: FormEventHandler<HTMLFormElement> = async (e) => {
-        e.preventDefault();
-        if (status.status === "mengirim") return;
-
-        setStatus({ status: "mengirim" });
+    const kirim = handleSubmit(async (nilai) => {
         try {
-            await masuk(nilai.email.trim(), nilai.password);
+            await masuk(nilai.email, nilai.password);
         } catch (err) {
-            setStatus({ status: "gagal", error: keApiError(err) });
+            const error = keApiError(err);
+            if (error.kode === "VALIDATION_ERROR") {
+                terapkanErrorServer(error, setError, KOLOM_LOGIN);
+            } else {
+                setError("root.server", { message: pesanLogin(error) });
+            }
         }
-    };
-
-    const gagal = status.status === "gagal" ? status.error : null;
-    const detail =
-        gagal !== null && gagal.kode === "VALIDATION_ERROR"
-            ? petakanDetail(gagal.detail, KOLOM_LOGIN)
-            : null;
-    const adaErrorKolom = detail !== null && Object.keys(detail.kolom).length > 0;
-    const laporan = gagal !== null ? kodeLaporan(gagal) : null;
+    });
 
     return (
         <form onSubmit={kirim} noValidate>
-            {gagal !== null && !adaErrorKolom && (
+            {errors.root?.server?.message && (
                 <Alert tipe="bahaya">
-                    <p>{pesanLogin(gagal)}</p>
-                    {laporan && <p>{laporan}</p>}
+                    <p>{errors.root.server.message}</p>
                 </Alert>
             )}
-            <Kolom
-                nama="email"
-                label="Email"
-                jenis="email"
-                nilai={nilai.email}
-                onUbah={ubah}
-                error={detail?.kolom.email}
-                autoComplete="username"
-            />
-            <Kolom
-                nama="password"
-                label="Password"
-                jenis="password"
-                nilai={nilai.password}
-                onUbah={ubah}
-                error={detail?.kolom.password}
-                autoComplete="current-password"
-            />
-            <Button type="submit" disabled={status.status === "mengirim"}>
-                {status.status === "mengirim" ? "Masuk..." : "Masuk"}
+            <Kolom nama="email" label="Email" jenis="email" autoComplete="username" registrasi={register("email")} error={errors.email?.message} />
+            <Kolom nama="password" label="Password" jenis="password" autoComplete="current-password" registrasi={register("password")} error={errors.password?.message} />
+            <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Masuk..." : "Masuk"}
             </Button>
         </form>
     );
