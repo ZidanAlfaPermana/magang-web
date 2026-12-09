@@ -1,16 +1,15 @@
-/* src/index.css: variabel desain (design token) dipakai di seluruh aplikasi */
-:root {
-  --warna-utama: #2563eb;
-  --warna-bahaya: #dc2626;
-  --warna-sukses: #16a34a;
-  --warna-teks: #1f2937;
-  --warna-latar: #f9fafb;
-  --jari-jari: 8px;
+/* src/index.css */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-50: #eff6ff;
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-success: #16a34a;
+  --font-sans: system-ui, sans-serif;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  color: var(--warna-teks);
-  background: var(--warna-latar);
-}
+/* Mode gelap dikendalikan kelas "dark" di elemen html (dipakai Jumat) */
+@custom-variant dark (&:where(.dark, .dark *));

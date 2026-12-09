@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../../auth/useAuth";
-import { cx } from "../../utils/cx";
+import { cn } from "../../utils/cn.ts";
 import { Button } from "../ui/Button";
 import { Header } from "./Header";
 import styles from "./LayoutAplikasi.module.css";
@@ -22,20 +22,20 @@ export function LayoutAplikasi() {
             <nav aria-label="Utama" className={styles.menu}>
                 <NavLink
                     to="/jurnal"
-                    className={({ isActive }) => cx(styles.tautan, isActive && styles.aktif)}
+                    className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
                 >
                     Jurnal
                 </NavLink>
                 <NavLink
                     to="/profil"
-                    className={({ isActive }) => cx(styles.tautan, isActive && styles.aktif)}
+                    className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
                 >
                     Profil
                 </NavLink>
                 {auth.status === "masuk" && auth.pengguna.role === "mentor" && (
                     <NavLink
                         to="/mentor/jurnal"
-                        className={({ isActive }) => cx(styles.tautan, isActive && styles.aktif)}
+                        className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
                     >
                         Panel Mentor
                     </NavLink>
@@ -47,7 +47,7 @@ export function LayoutAplikasi() {
                 ) : (
                     <NavLink
                         to="/login"
-                        className={({ isActive }) => cx(styles.tautan, isActive && styles.aktif)}
+                        className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
                     >
                         Masuk
                     </NavLink>

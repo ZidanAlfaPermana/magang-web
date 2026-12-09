@@ -1,11 +1,11 @@
 // src/components/jurnal/StatusBadge.tsx
 import styles from "./StatusBadge.module.css";
-import { cx } from "../../utils/cx";
+import { cn } from "../../utils/cn.ts";
 import type { StatusReview } from "../../api/types";
 
 export function StatusBadge({ status }: { status: StatusReview }) {
     return (
-        <span className={cx(styles.badge, styles[status])}>
+        <span className={cn(styles.badge, styles[status])}>
       {status === "sudah" ? "Sudah direview" : "Belum direview"}
     </span>
     );
