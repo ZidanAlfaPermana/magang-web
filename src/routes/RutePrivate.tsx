@@ -3,6 +3,7 @@ import { kodeLaporan, pesanUntukPengguna } from "../api/pesan";
 import { useAuth } from "../auth/useAuth";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
+import {AppShell} from "../components/ui/AppShell.tsx";
 
 export function RutePrivat() {
     const { auth } = useAuth();
@@ -16,9 +17,9 @@ export function RutePrivat() {
             const laporan = kodeLaporan(auth.error);
             return (
                 <Alert tipe="bahaya">
-                    <p>{pesanUntukPengguna(auth.error)}</p>
+                    <p className={"mb-3"}>{pesanUntukPengguna(auth.error)}</p>
                     {laporan && <p>{laporan}</p>}
-                    <Button ukuran="sm" onClick={() => window.location.reload()}>
+                    <Button onClick={() => window.location.reload()}>
                         Muat ulang
                     </Button>
                 </Alert>
@@ -35,6 +36,10 @@ export function RutePrivat() {
             );
 
         case "masuk":
-            return <Outlet />;
+            return (
+                <AppShell>
+                    <Outlet />
+                </AppShell>
+            );
     }
 }

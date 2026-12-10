@@ -109,6 +109,18 @@ Semua kunci dibuat oleh `kunciJurnal` (`src/api/kunci.ts`) dan memuat semua para
 
 ### Mutation ke invalidasi
 
+---
+
+## Aturan Layout UI
+
+1. **Lebar Konten & Padding Sisi (`max-w-5xl mx-auto px-4`)**  
+   Semua konten utama dan isi `<header>` di dalam `AppShell` dibatasi lebar maksimum `max-w-5xl` agar tetap nyaman dibaca di layar lebar, dengan jarak sisi `px-4` supaya tidak menempel ke tepi layar pada ponsel (360 px) maupun saat zoom 200%.
+
+2. **Jarak Antar Elemen & Tinggi Viewport (`gap-4` & `min-h-dvh`)**  
+   Jarak antar item navigasi desktop dan antar blok konten utama menggunakan skala konsisten (`gap-4` / kelipatan `4`), sedangkan pembungkus halaman penuh menggunakan `min-h-dvh` agar tata letak tidak terpotong bilah alamat browser di perangkat seluler.
+
+---
+
 | Mutation | Invalidasi | Alasan |
 |---|---|---|
 | `useBuatJurnal` | `saya` dan `mentor` (semua), lalu halaman 1 diambil ulang | jurnal baru muncul di daftar pemilik dan mentor |
