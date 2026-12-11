@@ -35,8 +35,7 @@ export function JurnalCard({ jurnal, denganTautan = false }: JurnalCardProps) {
             )}
             {adaDetail && (
                 <Button
-                    variant="secondary"
-                    ukuran="sm"
+                    variant="polos"
                     aria-expanded={terbuka}
                     onClick={() => setTerbuka((t) => !t)}
                 >

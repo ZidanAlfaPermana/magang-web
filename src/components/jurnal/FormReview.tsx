@@ -74,10 +74,10 @@ export function FormReview({ jurnal, onBerhasil, onBatal }: FormReviewProps) {
                 registrasi={register("catatan")}
                 error={errors.catatan?.message}
             />
-            <Button type="submit" ukuran="sm" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Menyimpan..." : "Simpan review"}
             </Button>
-            <Button variant="secondary" ukuran="sm" onClick={onBatal}>
+            <Button variant="polos" onClick={onBatal}>
                 Batal
             </Button>
         </form>

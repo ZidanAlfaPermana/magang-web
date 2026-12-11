@@ -11,8 +11,7 @@ export function NavigasiHalaman({ meta, onUbah, tunggu = false }: NavigasiHalama
     return (
         <nav aria-label="Halaman">
             <Button
-                ukuran="sm"
-                variant="secondary"
+                variant="polos"
                 disabled={!meta.hasPrev || tunggu}
                 onClick={() => onUbah(meta.page - 1)}
             >
@@ -23,8 +22,7 @@ export function NavigasiHalaman({ meta, onUbah, tunggu = false }: NavigasiHalama
                 Halaman {meta.page} dari {meta.totalPages}{" "}
             </span>
             <Button
-                ukuran="sm"
-                variant="secondary"
+                variant="polos"
                 disabled={!meta.hasNext || tunggu}
                 onClick={() => onUbah(meta.page + 1)}
             >

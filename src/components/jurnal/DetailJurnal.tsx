@@ -24,7 +24,7 @@ export function DetailJurnal({ query }: DetailJurnalProps) {
                     <p>{pesanUntukPengguna(error)}</p>
                     {laporan && <p>{laporan}</p>}
                     {bisaDicoba && (
-                        <Button ukuran="sm" onClick={() => query.refetch()}>
+                        <Button onClick={() => query.refetch()}>
                             Coba lagi
                         </Button>
                     )}

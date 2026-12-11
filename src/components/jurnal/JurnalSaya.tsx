@@ -37,7 +37,7 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
                     <Alert tipe="bahaya">
                         <p>{pesanUntukPengguna(query.error)}</p>
                         {laporan && <p>{laporan}</p>}
-                        <Button ukuran="sm" onClick={() => query.refetch()}>
+                        <Button onClick={() => query.refetch()}>
                             Coba lagi
                         </Button>
                     </Alert>
@@ -52,7 +52,7 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
                         return (
                             <>
                                 <p>Halaman {meta.page} tidak memiliki jurnal.</p>
-                                <Button ukuran="sm" onClick={() => onUbahHalaman(1)}>
+                                <Button onClick={() => onUbahHalaman(1)}>
                                     Ke halaman pertama
                                 </Button>
                             </>

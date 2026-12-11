@@ -67,10 +67,10 @@ export function PanelReview({ jurnal, onSimpan, onBatal }: PanelReviewProps) {
                 )}
             </div>
 
-            <Button type="submit" ukuran="sm" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
                 Simpan review
             </Button>
-            <Button variant="secondary" ukuran="sm" onClick={onBatal}>
+            <Button variant="polos" onClick={onBatal}>
                 Batal
             </Button>
         </form>

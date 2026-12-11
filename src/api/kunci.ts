@@ -1,8 +1,12 @@
 import type { StatusReview } from "./types";
 
 export interface FilterMentor {
-    halaman: number;
-    status: StatusReview | undefined;
+    page: number;
+    sortBy: "createdAt" | "statusReview";
+    order: "ASC" | "DESC";
+    statusReview?: StatusReview;
+    from?: string;
+    to?: string;
 }
 
 export const kunciJurnal = {

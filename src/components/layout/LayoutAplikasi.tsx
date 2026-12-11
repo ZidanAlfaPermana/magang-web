@@ -41,7 +41,7 @@ export function LayoutAplikasi() {
                     </NavLink>
                 )}
                 {auth.status === "masuk" ? (
-                    <Button ukuran="sm" variant="secondary" onClick={keluarDariAkun}>
+                    <Button variant="polos" onClick={keluarDariAkun}>
                         Keluar
                     </Button>
                 ) : (

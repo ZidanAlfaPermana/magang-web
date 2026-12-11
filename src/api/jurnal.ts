@@ -1,5 +1,6 @@
 import { request } from "./client";
-import type {JurnalBaru, JurnalListResponse, JurnalResponse, ReviewJurnalRequest, StatusReview} from "./types";
+import type {JurnalBaru, JurnalListResponse, JurnalResponse, ReviewJurnalRequest} from "./types";
+import type {FilterMentor} from "./kunci.ts";
 
 interface OpsiDaftar {
     halaman?: number;
@@ -24,15 +25,9 @@ export async function ambilJurnal(id: number, { signal }: { signal?: AbortSignal
     return body.data;
 }
 
-interface OpsiDaftarMentor {
-    halaman?: number;
-    status?: StatusReview;
-    signal?: AbortSignal;
-}
-
-export async function ambilSemuaJurnal({ halaman, status, signal }: OpsiDaftarMentor = {}) {
+export async function ambilSemuaJurnal({ signal, ...filter }: FilterMentor & { signal?: AbortSignal }) {
     const body = await request<JurnalListResponse>("GET", "/jurnal", {
-        query: { page: halaman, limit: 5, statusReview: status },
+        query: { ...filter, limit: 5 },
         signal,
     });
     return { daftar: body.data, meta: body.meta };
