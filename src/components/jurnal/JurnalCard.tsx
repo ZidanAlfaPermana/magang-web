@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { Jurnal } from "../../api/types";
 import { formatTanggal } from "../../utils/format";
 import { Button } from "../ui/Button";
-import { StatusBadge } from "./StatusBadge";
 import styles from "./JurnalCard.module.css";
 import { Link } from "react-router";
+import {LencanaStatus} from "./LencanaStatus.tsx";
 
 interface JurnalCardProps {
     jurnal: Jurnal;
@@ -20,7 +20,7 @@ export function JurnalCard({ jurnal, denganTautan = false }: JurnalCardProps) {
         <article className={styles.kartu}>
             <header className={styles.atas}>
                 <time dateTime={jurnal.createdAt}>{formatTanggal(jurnal.createdAt)}</time>
-                <StatusBadge status={jurnal.statusReview} />
+                <LencanaStatus status={jurnal.statusReview} />
             </header>
             <p className={styles.kegiatan}>{jurnal.kegiatan}</p>
             {denganTautan && (

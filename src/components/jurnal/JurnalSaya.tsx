@@ -8,6 +8,8 @@ import { Button } from "../ui/Button";
 import { Kartu } from "../ui/Kartu";
 import { NavigasiHalaman } from "../ui/NavigasiHalaman";
 import { DaftarJurnal } from "./DaftarJurnal";
+import {KartuSkeleton} from "../ui/KartuSkeleton.tsx";
+import { KeadaanKosong } from "../ui/KeadaanKosong.tsx";
 
 interface JurnalSayaProps {
     halaman: number;
@@ -29,7 +31,14 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
     function isiDaftar() {
         switch (query.status) {
             case "pending":
-                return <p role="status">Memuat jurnal...</p>;
+                return (
+                    <>
+                        <p role="status" className="sr-only">
+                            Memuat jurnal...
+                        </p>
+                        <KartuSkeleton />
+                    </>
+                );
 
             case "error": {
                 const laporan = kodeLaporan(query.error);
@@ -58,7 +67,16 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
                             </>
                         );
                     }
-                    return <p>Belum ada jurnal. Tulis jurnal pertamamu!</p>;
+                    return (
+                        <KeadaanKosong judul="Belum ada jurnal">
+                            <p>Tulis jurnal pertamamu hari ini.</p>
+                            <p className="mt-2">
+                                <Link to="/jurnal/baru" className="text-brand hover:underline">
+                                    Tulis jurnal
+                                </Link>
+                            </p>
+                        </KeadaanKosong>
+                    );
                 }
 
                 return (

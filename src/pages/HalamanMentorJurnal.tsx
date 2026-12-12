@@ -22,6 +22,12 @@ export function HalamanMentorJurnal() {
         setParams((lama) => ubahParam(lama, perubahan, { resetHalaman: true }), { replace: true });
     }
 
+    function hapusFilter() {
+        setParams((lama) =>
+            ubahParam(lama, { status: undefined, dari: undefined, sampai: undefined }, { resetHalaman: true })
+        );
+    }
+
     function urutKe(kolom: SortJurnal) {
         const arahBaru = param.urut === kolom ? (param.arah === "asc" ? "desc" : "asc") : "desc";
         setParams((lama) => ubahParam(lama, { urut: kolom, arah: arahBaru }, { resetHalaman: true }));
@@ -56,7 +62,12 @@ export function HalamanMentorJurnal() {
                     />
                 </label>
             </div>
-            <PanelMentor param={param} onUrut={urutKe} onUbahHalaman={keHalaman} />
+            <PanelMentor
+                param={param}
+                onUrut={urutKe}
+                onUbahHalaman={keHalaman}
+                onHapusFilter={hapusFilter}
+            />
         </Kartu>
     );
 }

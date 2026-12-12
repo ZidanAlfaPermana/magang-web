@@ -2,29 +2,38 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { kodeLaporan, pesanUntukPengguna } from "../../api/pesan";
+import type { Jurnal } from "../../api/types";
 import { jurnalMentorOptions, useJurnalMentor } from "../../hooks/jurnal";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { keFilterApi } from "../../lib/paramJurnal";
 import type { ParamJurnal, SortJurnal } from "../../lib/paramJurnal";
 import { formatTanggal } from "../../utils/format";
 import { Alert } from "../ui/Alert";
+import { BarisSkeleton } from "../ui/BarisSkeleton";
+import { KartuSkeleton } from "../ui/KartuSkeleton";
+import { KeadaanKosong } from "../ui/KeadaanKosong";
 import { NavigasiHalaman } from "../ui/NavigasiHalaman";
 import { KepalaUrut } from "./KepalaUrut";
+import { LencanaStatus } from "./LencanaStatus";
 import { PanelReview } from "./PanelReview";
-import { StatusBadge } from "./StatusBadge";
-import { Button } from "../ui/Button";
+import {Button} from "../ui/Button.tsx";
 
 interface PanelMentorProps {
     param: ParamJurnal;
     onUrut: (kolom: SortJurnal) => void;
     onUbahHalaman: (halaman: number) => void;
+    onHapusFilter: () => void;
 }
 
-export function PanelMentor({ param, onUrut, onUbahHalaman }: PanelMentorProps) {
+export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: PanelMentorProps) {
     const filter = useMemo(() => keFilterApi(param), [param]);
     const query = useJurnalMentor(filter);
     const queryClient = useQueryClient();
+    const lebar = useMediaQuery("(min-width: 768px)");
     const [direview, setDireview] = useState<number | null>(null);
 
+    const adaFilter =
+        param.status !== undefined || param.dari !== undefined || param.sampai !== undefined;
     const adaBerikutnya = query.data?.meta.hasNext;
 
     useEffect(() => {
@@ -33,9 +42,63 @@ export function PanelMentor({ param, onUrut, onUbahHalaman }: PanelMentorProps) 
         }
     }, [adaBerikutnya, filter, queryClient]);
 
+    const kepalaTabel = (
+        <thead className="border-b bg-slate-100">
+        <tr>
+            <KepalaUrut
+                label="Tanggal"
+                aktif={param.urut === "createdAt"}
+                arah={param.arah}
+                onUrut={() => onUrut("createdAt")}
+            />
+            <th scope="col" className="px-3 py-2 text-left">Peserta</th>
+            <th scope="col" className="px-3 py-2 text-left">Kegiatan</th>
+            <KepalaUrut
+                label="Status"
+                aktif={param.urut === "statusReview"}
+                arah={param.arah}
+                onUrut={() => onUrut("statusReview")}
+            />
+            <th scope="col" className="px-3 py-2 text-left">
+                <span className="sr-only">Aksi</span>
+            </th>
+        </tr>
+        </thead>
+    );
+
+    function panelReview(j: Jurnal) {
+        return (
+            <PanelReview
+                jurnal={j}
+                onSimpan={() => setDireview(null)}
+                onBatal={() => setDireview(null)}
+            />
+        );
+    }
+
     switch (query.status) {
         case "pending":
-            return <p role="status">Memuat jurnal...</p>;
+            return (
+                <>
+                    <p role="status" className="sr-only">
+                        Memuat jurnal...
+                    </p>
+                    {query.fetchStatus === "paused" && <p role="status">Menunggu koneksi...</p>}
+                    {lebar ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse text-sm">
+                                <caption className="sr-only">Daftar jurnal peserta</caption>
+                                {kepalaTabel}
+                                <tbody>
+                                <BarisSkeleton kolom={5} />
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <KartuSkeleton />
+                    )}
+                </>
+            );
 
         case "error": {
             const { error } = query;
@@ -60,13 +123,26 @@ export function PanelMentor({ param, onUrut, onUbahHalaman }: PanelMentorProps) 
             if (daftar.length === 0) {
                 if (meta.page > 1) {
                     return (
-                        <>
-                            <p>Halaman {meta.page} tidak memiliki jurnal.</p>
+                        <KeadaanKosong judul={`Halaman ${meta.page} tidak memiliki jurnal`}>
                             <Button onClick={() => onUbahHalaman(1)}>Ke halaman pertama</Button>
-                        </>
+                        </KeadaanKosong>
                     );
                 }
-                return <p>Tidak ada jurnal yang cocok dengan filter ini.</p>;
+                if (adaFilter) {
+                    return (
+                        <KeadaanKosong judul="Tidak ada jurnal yang cocok">
+                            <p>Coba ubah atau hapus filter yang dipilih.</p>
+                            <div className="mt-3">
+                                <Button onClick={onHapusFilter}>Hapus filter</Button>
+                            </div>
+                        </KeadaanKosong>
+                    );
+                }
+                return (
+                    <KeadaanKosong judul="Belum ada jurnal">
+                        Jurnal peserta akan muncul di sini setelah mereka menulisnya.
+                    </KeadaanKosong>
+                );
             }
 
             return (
@@ -76,71 +152,77 @@ export function PanelMentor({ param, onUrut, onUbahHalaman }: PanelMentorProps) 
                             Memperbarui...
                         </p>
                     )}
-                    <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-sm">
-                            <caption className="sr-only">Daftar jurnal peserta</caption>
-                            <thead className="border-b bg-slate-100">
-                            <tr>
-                                <KepalaUrut
-                                    label="Tanggal"
-                                    aktif={param.urut === "createdAt"}
-                                    arah={param.arah}
-                                    onUrut={() => onUrut("createdAt")}
-                                />
-                                <th scope="col" className="px-3 py-2 text-left">Peserta</th>
-                                <th scope="col" className="px-3 py-2 text-left">Kegiatan</th>
-                                <KepalaUrut
-                                    label="Status"
-                                    aktif={param.urut === "statusReview"}
-                                    arah={param.arah}
-                                    onUrut={() => onUrut("statusReview")}
-                                />
-                                <th scope="col" className="px-3 py-2 text-left">
-                                    <span className="sr-only">Aksi</span>
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody>
+                    {lebar ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse text-sm">
+                                <caption className="sr-only">Daftar jurnal peserta</caption>
+                                {kepalaTabel}
+                                <tbody>
+                                {daftar.map((j) => (
+                                    <Fragment key={j.id}>
+                                        <tr className="border-b align-top">
+                                            <td className="whitespace-nowrap px-3 py-2">
+                                                {formatTanggal(j.createdAt)}
+                                            </td>
+                                            <td className="px-3 py-2">Peserta nomor {j.pesertaId}</td>
+                                            <td className="break-words px-3 py-2">
+                                                <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline">
+                                                    {j.kegiatan}
+                                                </Link>
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                <LencanaStatus status={j.statusReview} />
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                <Button
+                                                    aria-label={`Review jurnal: ${j.kegiatan}`}
+                                                    onClick={() => setDireview(j.id)}
+                                                >
+                                                    Review
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                        {direview === j.id && (
+                                            <tr className="border-b bg-slate-50">
+                                                <td colSpan={5} className="px-3 py-3">
+                                                    {panelReview(j)}
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </Fragment>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <ul className="space-y-3">
                             {daftar.map((j) => (
-                                <Fragment key={j.id}>
-                                    <tr className="border-b align-top">
-                                        <td className="whitespace-nowrap px-3 py-2">
-                                            {formatTanggal(j.createdAt)}
-                                        </td>
-                                        <td className="px-3 py-2">Peserta nomor {j.pesertaId}</td>
-                                        <td className="break-words px-3 py-2">
-                                            <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline">
-                                                {j.kegiatan}
-                                            </Link>
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            <StatusBadge status={j.statusReview} />
-                                        </td>
-                                        <td className="px-3 py-2">
+                                <li key={j.id} className="rounded-lg border bg-white p-4">
+                                    <p className="break-words font-medium">
+                                        <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline">
+                                            {j.kegiatan}
+                                        </Link>
+                                    </p>
+                                    <p className="mt-1 text-sm text-slate-600">
+                                        {formatTanggal(j.createdAt)} · Peserta nomor {j.pesertaId}
+                                    </p>
+                                    <LencanaStatus status={j.statusReview} className="mt-2" />
+                                    <div className="mt-3">
+                                        {direview === j.id ? (
+                                            panelReview(j)
+                                        ) : (
                                             <Button
                                                 aria-label={`Review jurnal: ${j.kegiatan}`}
                                                 onClick={() => setDireview(j.id)}
                                             >
                                                 Review
                                             </Button>
-                                        </td>
-                                    </tr>
-                                    {direview === j.id && (
-                                        <tr className="border-b bg-slate-50">
-                                            <td colSpan={5} className="px-3 py-3">
-                                                <PanelReview
-                                                    jurnal={j}
-                                                    onSimpan={() => setDireview(null)}
-                                                    onBatal={() => setDireview(null)}
-                                                />
-                                            </td>
-                                        </tr>
-                                    )}
-                                </Fragment>
+                                        )}
+                                    </div>
+                                </li>
                             ))}
-                            </tbody>
-                        </table>
-                    </div>
+                        </ul>
+                    )}
                     <NavigasiHalaman
                         meta={meta}
                         onUbah={onUbahHalaman}
