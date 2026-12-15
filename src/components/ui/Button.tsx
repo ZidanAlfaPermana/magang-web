@@ -11,7 +11,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant
 const GAYA_VARIAN: Record<Variant, string> = {
     utama: "bg-brand text-white hover:bg-brand-dark",
     bahaya: "bg-danger text-white hover:bg-danger-dark",
-    polos: "bg-transparent text-brand hover:bg-brand-50",
+    polos: "bg-transparent text-brand hover:bg-brand-50 dark:text-blue-300",
 };
 
 export function Button({variant = "utama", className, children, ...rest}: ButtonProps) {

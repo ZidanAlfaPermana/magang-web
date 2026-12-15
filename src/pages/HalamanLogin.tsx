@@ -22,7 +22,7 @@ export function HalamanLogin() {
             {adalahSesiBerakhir(lokasi.state) && (
                 <Alert tipe="info">Sesimu berakhir, silakan login kembali.</Alert>
             )}
-            <Kartu judul="Masuk">
+            <Kartu judul="">
                 <FormLogin />
             </Kartu>
         </main>

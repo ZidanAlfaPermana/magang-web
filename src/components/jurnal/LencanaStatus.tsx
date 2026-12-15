@@ -2,8 +2,14 @@ import type { StatusReview } from "../../api/types";
 import { cn } from "../../utils/cn";
 
 const GAYA: Record<StatusReview, { kelas: string; teks: string }> = {
-    belum: { kelas: "bg-amber-100 text-amber-900", teks: "Belum direview" },
-    sudah: { kelas: "bg-green-100 text-green-900", teks: "Sudah direview" },
+    belum: {
+        kelas: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
+        teks: "Belum direview",
+    },
+    sudah: {
+        kelas: "bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-200",
+        teks: "Sudah direview",
+    },
 };
 
 interface LencanaStatusProps {

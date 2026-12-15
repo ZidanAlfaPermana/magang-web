@@ -9,12 +9,11 @@ import { HalamanProfil } from "./pages/HalamanProfil";
 import { HalamanMentorJurnal } from "./pages/HalamanMentorJurnal";
 import { Halaman403 } from "./pages/Halaman403";
 import { Halaman404 } from "./pages/Halaman404";
-import styles from "./App.module.css";
 import { HalamanJurnalBaru } from "./pages/HalamanJurnalBaru";
 
 export default function App() {
     return (
-        <div className={styles.halaman}>
+        <div className={"bg-white dark:bg-slate-800 h-screen"}>
             <Routes>
                 <Route path="/login" element={<HalamanLogin />} />
                 <Route element={<RutePrivat />}>

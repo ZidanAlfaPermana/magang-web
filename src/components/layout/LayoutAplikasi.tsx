@@ -3,7 +3,13 @@ import { useAuth } from "../../auth/useAuth";
 import { cn } from "../../utils/cn.ts";
 import { Button } from "../ui/Button";
 import { Header } from "./Header";
-import styles from "./LayoutAplikasi.module.css";
+
+const classTautan = ({ isActive }) =>
+    cn(
+        "text-[var(--warna-utama)] no-underline py-1 border-b-2 border-transparent",
+        "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[var(--warna-utama)] focus-visible:outline-offset-2",
+        isActive && "font-bold border-b-[var(--warna-utama)]"
+    );
 
 export function LayoutAplikasi() {
     const { auth, keluar } = useAuth();
@@ -19,24 +25,15 @@ export function LayoutAplikasi() {
     return (
         <>
             <Header judul="Jurnal Magang" namaPeserta={nama} />
-            <nav aria-label="Utama" className={styles.menu}>
-                <NavLink
-                    to="/jurnal"
-                    className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
-                >
+            <nav aria-label="Utama" className="flex flex-wrap items-center gap-4 py-3 px-6">
+                <NavLink to="/jurnal" className={classTautan}>
                     Jurnal
                 </NavLink>
-                <NavLink
-                    to="/profil"
-                    className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
-                >
+                <NavLink to="/profil" className={classTautan}>
                     Profil
                 </NavLink>
                 {auth.status === "masuk" && auth.pengguna.role === "mentor" && (
-                    <NavLink
-                        to="/mentor/jurnal"
-                        className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
-                    >
+                    <NavLink to="/mentor/jurnal" className={classTautan}>
                         Panel Mentor
                     </NavLink>
                 )}
@@ -45,10 +42,7 @@ export function LayoutAplikasi() {
                         Keluar
                     </Button>
                 ) : (
-                    <NavLink
-                        to="/login"
-                        className={({ isActive }) => cn(styles.tautan, isActive && styles.aktif)}
-                    >
+                    <NavLink to="/login" className={classTautan}>
                         Masuk
                     </NavLink>
                 )}

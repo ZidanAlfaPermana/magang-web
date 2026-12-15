@@ -121,6 +121,24 @@ Semua kunci dibuat oleh `kunciJurnal` (`src/api/kunci.ts`) dan memuat semua para
 
 ---
 
+## Audit Aksesibilitas
+
+| Halaman dan keadaan                                   | Temuan                                                                                                             | Alat                                        | Tingkat  | Perbaikan                                                                                         | Status |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------|----------|---------------------------------------------------------------------------------------------------|--------|
+| /login (normal, terang & gelap)                       | Lighthouse (skor 100) dan axe DevTools tidak melaporkan masalah; keyboard, 320 px/200%, dan kontras diperiksa aman | Lapis 1, 2, & 3                             | -        | -                                                                                                 | sudah  |
+| /login (error validasi, terang & gelap)               | Lighthouse Snapshot (21/21 lolos) dan axe DevTools (0 issues) tidak melaporkan masalah                             | Lapis 2, Lighthouse & axe DevTools          | -        | -                                                                                                 | sudah  |
+| /login (error 401, terang & gelap)                    | Rasio kontras teks alert "Email atau password salah." di bawah 4,5:1                                               | Lapis 2, Lighthouse Snapshot & axe DevTools | Serious  | Ubah warna teks Alert agar kontras di kedua mode (text-red-800 dark:text-red-200 di Alert.tsx)    | sudah  |
+| /jurnal (memuat, terang & gelap)                      | Lighthouse (skor 100) dan axe DevTools tidak melaporkan masalah; keyboard, 320 px/200%, dan kontras diperiksa aman | Lapis 1, 2, & 3                             | -        | -                                                                                                 | sudah  |
+| /jurnal (ada data, terang & gelap)                    | axe DevTools tidak melaporkan masalah (0 issues)                                                                   | Lapis 2, axe DevTools                       | -        | -                                                                                                 | sudah  |
+| /jurnal (kosong, terang & gelap)                      | Lighthouse Snapshot (21/21 lolos) dan axe DevTools (0 issues) tidak melaporkan masalah                             | Lapis 2, Lighthouse & axe DevTools          | -        | -                                                                                                 | sudah  |
+| /jurnal (error, terang & gelap)                       | Halaman error tidak memiliki landmark <main> (case "memeriksa" dan "galat" di RutePrivat belum dibungkus <main>)   | Lapis 2, Lighthouse Snapshot & axe DevTools | Moderate | Bungkus tampilan "memeriksa" dan "galat" di RutePrivate.tsx dengan elemen <main>                  | sudah  |
+| /mentor/jurnal (memuat, terang & gelap)               | axe DevTools tidak melaporkan masalah saat keadaan memuat (0 issues)                                               | Lapis 2, axe DevTools                       | -        | -                                                                                                 | sudah  |
+| /mentor/jurnal (ada data, mode gelap)                 | Kontras tautan kegiatan ber-class text-brand di bawah 4,5:1 pada daftar kartu & tabel                              | Lapis 2, Lighthouse / axe DevTools          | Serious  | Tambahkan dark:text-blue-300 pada Link kegiatan di PanelMentor.tsx                                | sudah  |
+| /mentor/jurnal (kosong karena filter, terang & gelap) | Lighthouse Snapshot (20/20 lolos) dan axe DevTools (0 issues) tidak melaporkan masalah                             | Lapis 2, Lighthouse Snapshot & axe DevTools | -        | -                                                                                                 | sudah  |
+| /mentor/jurnal (error, terang & gelap)                | Area sentuh tautan "Kembali ke jurnal saya" di bawah 24 px dan terlalu dekat dengan tombol "Coba lagi"             | Lapis 2, Lighthouse Snapshot                | Minor    | Beri jarak (gap-4) serta padding/min-height pada Link "Kembali ke jurnal saya" di PanelMentor.tsx | sudah  |
+
+---
+
 | Mutation | Invalidasi | Alasan |
 |---|---|---|
 | `useBuatJurnal` | `saya` dan `mentor` (semua), lalu halaman 1 diambil ulang | jurnal baru muncul di daftar pemilik dan mentor |

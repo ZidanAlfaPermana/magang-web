@@ -69,9 +69,9 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
                     }
                     return (
                         <KeadaanKosong judul="Belum ada jurnal">
-                            <p>Tulis jurnal pertamamu hari ini.</p>
+                            <p className={"text-dark-800 dark:text-white"}>Tulis jurnal pertamamu hari ini.</p>
                             <p className="mt-2">
-                                <Link to="/jurnal/baru" className="text-brand hover:underline">
+                                <Link to="/jurnal/baru" className="text-brand hover:underline dark:text-blue-300">
                                     Tulis jurnal
                                 </Link>
                             </p>
@@ -96,9 +96,6 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
 
     return (
         <Kartu judul="Jurnal Saya">
-            <p>
-                <Link to="/jurnal/baru">Tulis jurnal baru</Link>
-            </p>
             {query.fetchStatus === "paused" && <p role="status">Menunggu koneksi...</p>}
             {isiDaftar()}
         </Kartu>

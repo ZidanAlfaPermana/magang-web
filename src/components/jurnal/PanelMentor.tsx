@@ -43,7 +43,7 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
     }, [adaBerikutnya, filter, queryClient]);
 
     const kepalaTabel = (
-        <thead className="border-b bg-slate-100">
+        <thead className="border-b bg-slate-100 dark:bg-gray-700">
         <tr>
             <KepalaUrut
                 label="Tanggal"
@@ -105,14 +105,19 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
             const laporan = kodeLaporan(error);
             return (
                 <Alert tipe="bahaya">
-                    <p>{pesanUntukPengguna(error)}</p>
-                    {laporan && <p>{laporan}</p>}
-                    {error.kode !== "FORBIDDEN" && (
-                        <Button onClick={() => query.refetch()}>Coba lagi</Button>
-                    )}
-                    <p>
-                        <Link to="/jurnal">Kembali ke jurnal saya</Link>
-                    </p>
+                    <p className="mb-1">{pesanUntukPengguna(error)}</p>
+                    {laporan && <p className="mb-1">{laporan}</p>}
+                    <div className="mt-3 flex flex-wrap items-center gap-4">
+                        {error.kode !== "FORBIDDEN" && (
+                            <Button onClick={() => query.refetch()}>Coba lagi</Button>
+                        )}
+                        <Link
+                            to="/jurnal"
+                            className="inline-flex min-h-[44px] items-center rounded px-2 py-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                        >
+                            Kembali ke jurnal saya
+                        </Link>
+                    </div>
                 </Alert>
             );
         }
@@ -131,7 +136,7 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
                 if (adaFilter) {
                     return (
                         <KeadaanKosong judul="Tidak ada jurnal yang cocok">
-                            <p>Coba ubah atau hapus filter yang dipilih.</p>
+                            <p className={"text-gray-500 dark:text-gray-300"}>Coba ubah atau hapus filter yang dipilih.</p>
                             <div className="mt-3">
                                 <Button onClick={onHapusFilter}>Hapus filter</Button>
                             </div>
@@ -166,7 +171,7 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
                                             </td>
                                             <td className="px-3 py-2">Peserta nomor {j.pesertaId}</td>
                                             <td className="break-words px-3 py-2">
-                                                <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline">
+                                                <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline dark:text-blue-300">
                                                     {j.kegiatan}
                                                 </Link>
                                             </td>
@@ -197,13 +202,13 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
                     ) : (
                         <ul className="space-y-3">
                             {daftar.map((j) => (
-                                <li key={j.id} className="rounded-lg border bg-white p-4">
+                                <li key={j.id} className="rounded-lg border bg-white dark:bg-gray-700 p-4">
                                     <p className="break-words font-medium">
-                                        <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline">
+                                        <Link to={`/jurnal/${j.id}`} className="text-brand hover:underline dark:text-blue-300">
                                             {j.kegiatan}
                                         </Link>
                                     </p>
-                                    <p className="mt-1 text-sm text-slate-600">
+                                    <p className="mt-1 text-sm text-slate-600 dark:text-white">
                                         {formatTanggal(j.createdAt)} · Peserta nomor {j.pesertaId}
                                     </p>
                                     <LencanaStatus status={j.statusReview} className="mt-2" />

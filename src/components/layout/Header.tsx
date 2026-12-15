@@ -1,5 +1,3 @@
-import styles from "./Header.module.css";
-
 interface HeaderProps {
     judul: string;
     namaPeserta: string;
@@ -7,9 +5,9 @@ interface HeaderProps {
 
 export function Header({ judul, namaPeserta }: HeaderProps) {
     return (
-        <header className={styles.header}>
-            <h1 className={styles.judul}>{judul}</h1>
-            <p className={styles.nama}>{namaPeserta}</p>
+        <header className="flex justify-between items-center py-4 px-6 bg-[var(--warna-utama)] text-gray-800 dark:text-white">
+            <h1 className="m-0 text-xl">{judul}</h1>
+            <p className="m-0 font-semibold">{namaPeserta}</p>
         </header>
     );
 }

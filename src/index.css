@@ -11,5 +11,26 @@
   --font-sans: system-ui, sans-serif;
 }
 
-/* Mode gelap dikendalikan kelas "dark" di elemen html (dipakai Jumat) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-slate-200);
+  }
+
+  .dark *,
+  .dark ::after,
+  .dark ::before {
+    border-color: var(--color-slate-700);
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --warna-latar: #0f172a;
+  --warna-teks: #e2e8f0;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));

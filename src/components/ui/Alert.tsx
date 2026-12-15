@@ -9,9 +9,9 @@ type AlertProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 const GAYA_TIPE: Record<Tipe, string> = {
-    info: "border-brand bg-brand/10 text-brand hover:bg-brand/15",
-    sukses: "border-success bg-success/10 text-success hover:bg-success/15",
-    bahaya: "border-danger bg-danger/10 text-danger hover:bg-danger/15",
+    info: "border-brand bg-brand/10 text-blue-800 hover:bg-brand/15 dark:text-blue-200",
+    sukses: "border-success bg-success/10 text-emerald-800 hover:bg-success/15 dark:text-emerald-200",
+    bahaya: "border-danger bg-danger/10 text-red-800 hover:bg-danger/15 dark:text-red-200",
 };
 
 export function Alert({ tipe, className, children, ...rest }: AlertProps) {

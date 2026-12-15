@@ -3,7 +3,7 @@ import { kodeLaporan, pesanUntukPengguna } from "../api/pesan";
 import { useAuth } from "../auth/useAuth";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
-import {AppShell} from "../components/ui/AppShell.tsx";
+import { AppShell } from "../components/ui/AppShell.tsx";
 
 export function RutePrivat() {
     const { auth } = useAuth();
@@ -11,18 +11,32 @@ export function RutePrivat() {
 
     switch (auth.status) {
         case "memeriksa":
-            return <p role="status">Memeriksa sesi...</p>;
+            return (
+                <main
+                    id="konten"
+                    tabIndex={-1}
+                    className="mx-auto max-w-5xl px-4 py-6 text-slate-900 dark:text-slate-100"
+                >
+                    <p role="status">Memeriksa sesi...</p>
+                </main>
+            );
 
         case "galat": {
             const laporan = kodeLaporan(auth.error);
             return (
-                <Alert tipe="bahaya">
-                    <p className={"mb-3"}>{pesanUntukPengguna(auth.error)}</p>
-                    {laporan && <p>{laporan}</p>}
-                    <Button onClick={() => window.location.reload()}>
-                        Muat ulang
-                    </Button>
-                </Alert>
+                <main
+                    id="konten"
+                    tabIndex={-1}
+                    className="mx-auto max-w-5xl px-4 py-6"
+                >
+                    <Alert tipe="bahaya">
+                        <p className="mb-3">{pesanUntukPengguna(auth.error)}</p>
+                        {laporan && <p>{laporan}</p>}
+                        <Button onClick={() => window.location.reload()}>
+                            Muat ulang
+                        </Button>
+                    </Alert>
+                </main>
             );
         }
 

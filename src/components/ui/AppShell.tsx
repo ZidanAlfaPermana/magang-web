@@ -4,6 +4,7 @@ import { NavLink } from "react-router";
 import {useAuth} from "../../auth/useAuth.ts";
 import {cn} from "../../utils/cn.ts";
 import {Button} from "./Button.tsx";
+import { PilihTema } from "../layout/PilihTema.tsx";
 
 const MENU = [
     { ke: "/jurnal", label: "Jurnal Saya" },
@@ -16,18 +17,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const { keluar } = useAuth();
 
     return (
-        <div className="min-h-dvh bg-slate-50 text-slate-900">
-            {/* Tautan lompat: terlihat hanya saat difokus keyboard */}
-            <a
-                href="#konten"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow focus:outline-2 focus:outline-brand"
-            >
-                Lompat ke konten
-            </a>
+        <div className="bg-white dark:border-slate-600 dark:bg-slate-800">
 
-            <header className="border-b border-slate-200 bg-white">
+            <header className="border-b border-slate-200 bg-white dark:bg-slate-800">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
-                    <span className="font-semibold text-brand">Jurnal Magang</span>
+                    <span className="font-semibold text-brand dark:text-blue-400">Jurnal Magang</span>
 
                     <button
                         type="button"
@@ -55,15 +49,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 onClick={() => setTerbuka(false)}
                                 className={({ isActive }) =>
                                     cn(
-                                        "rounded px-3 py-2 text-sm transition-colors hover:bg-brand-50",
+                                        "rounded px-3 py-2 text-sm transition-colors hover:bg-brand-50 hover:text-gray-800",
                                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                                        isActive && "font-semibold text-brand",
+                                        isActive && "font-semibold text-brand dark:text-blue-300",
                                     )
                                 }
                             >
                                 {m.label}
                             </NavLink>
                         ))}
+
+                        <PilihTema />
 
                         <Button
                             variant="polos"
