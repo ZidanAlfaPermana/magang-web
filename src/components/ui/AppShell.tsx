@@ -8,7 +8,7 @@ import { PilihTema } from "../layout/PilihTema.tsx";
 
 const MENU = [
     { ke: "/jurnal", label: "Jurnal Saya" },
-    { ke: "/mentor", label: "Review Mentor" },
+    { ke: "/mentor/jurnal", label: "Review Mentor" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -18,7 +18,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     return (
         <div className="bg-white dark:border-slate-600 dark:bg-slate-800">
-
+            <a
+                href="#konten"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-slate-800"
+            >
+                Lompat ke konten
+            </a>
             <header className="border-b border-slate-200 bg-white dark:bg-slate-800">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
                     <span className="font-semibold text-brand dark:text-blue-400">Jurnal Magang</span>
