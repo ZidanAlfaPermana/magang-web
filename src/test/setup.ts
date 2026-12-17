@@ -1,25 +1,20 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { server } from "./server";
+import { aturLebarLayar } from "./viewport";
+
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+
+beforeEach(() => {
+    aturLebarLayar(0);
+});
 
 afterEach(() => {
     cleanup();
     localStorage.clear();
     document.documentElement.classList.remove("dark");
+    server.resetHandlers();
 });
 
-if (!window.matchMedia) {
-    Object.defineProperty(window, "matchMedia", {
-        writable: true,
-        value: (query: string) => ({
-            matches: false,
-            media: query,
-            onchange: null,
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            addListener: () => {},
-            removeListener: () => {},
-            dispatchEvent: () => false,
-        }),
-    });
-}
+afterAll(() => server.close());
