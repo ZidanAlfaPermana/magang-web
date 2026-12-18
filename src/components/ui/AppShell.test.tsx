@@ -1,19 +1,28 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
+import type { Peran } from "../../auth/context";
+import { aturAuth } from "../../test/auth";
+import { buatPeserta } from "../../test/handlers";
 import { AppShell } from "./AppShell";
 
-const { keluar } = vi.hoisted(() => ({ keluar: vi.fn() }));
+vi.mock("../../auth/useAuth");
 
-vi.mock("../../auth/useAuth", () => ({ useAuth: () => ({ keluar }) }));
-
-function renderShell() {
+function renderShell(peran: Peran = "peserta", keluar = vi.fn()) {
+    aturAuth({ status: "masuk", pengguna: buatPeserta({ role: peran }) }, keluar);
     return render(
         <MemoryRouter initialEntries={["/jurnal"]}>
-            <AppShell>
-                <p>Isi halaman</p>
-            </AppShell>
+            <Routes>
+                <Route
+                    path="*"
+                    element={
+                        <AppShell>
+                            <p>Isi halaman</p>
+                        </AppShell>
+                    }
+                />
+            </Routes>
         </MemoryRouter>
     );
 }
@@ -38,7 +47,7 @@ describe("AppShell", () => {
         renderShell();
 
         await user.click(screen.getByRole("button", { name: "Buka menu" }));
-        await user.click(screen.getByRole("link", { name: "Review Mentor" }));
+        await user.click(screen.getByRole("link", { name: "Profil" }));
 
         expect(screen.getByRole("button", { name: "Buka menu" })).toBeInTheDocument();
     });
@@ -51,16 +60,28 @@ describe("AppShell", () => {
     });
 
     it("tautan menu mengarah ke rute yang benar-benar ada", () => {
-        renderShell();
-        const menu = screen.getByRole("navigation", { name: "Utama" });
+        renderShell("mentor");
 
         expect(screen.getByRole("link", { name: "Jurnal Saya" })).toHaveAttribute("href", "/jurnal");
+        expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profil");
         expect(screen.getByRole("link", { name: "Review Mentor" })).toHaveAttribute("href", "/mentor/jurnal");
-        expect(menu).toBeInTheDocument();
+    });
+
+    it("peserta tidak melihat menu Review Mentor", () => {
+        renderShell("peserta");
+
+        expect(screen.getByRole("link", { name: "Jurnal Saya" })).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Review Mentor" })).not.toBeInTheDocument();
+    });
+
+    it("mentor melihat menu Review Mentor", () => {
+        renderShell("mentor");
+
+        expect(screen.getByRole("link", { name: "Review Mentor" })).toBeInTheDocument();
     });
 
     it("menandai halaman aktif lewat aria-current", () => {
-        renderShell();
+        renderShell("mentor");
 
         expect(screen.getByRole("link", { name: "Jurnal Saya" })).toHaveAttribute("aria-current", "page");
         expect(screen.getByRole("link", { name: "Review Mentor" })).not.toHaveAttribute("aria-current");
@@ -68,8 +89,8 @@ describe("AppShell", () => {
 
     it("tombol Keluar memanggil keluar", async () => {
         const user = userEvent.setup();
-        keluar.mockClear();
-        renderShell();
+        const keluar = vi.fn();
+        renderShell("peserta", keluar);
 
         await user.click(screen.getByRole("button", { name: "Keluar" }));
 

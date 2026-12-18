@@ -56,7 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await logout().catch(() => undefined);
         setAccessToken(null);
         queryClient.clear();
-        setAuth({ status: "keluar" });
+        setAuth({ status: "keluar", sengaja: true });
     }, [queryClient]);
 
     const nilai = useMemo(() => ({ auth, masuk, keluar }), [auth, masuk, keluar]);

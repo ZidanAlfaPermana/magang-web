@@ -5,16 +5,32 @@ import {useAuth} from "../../auth/useAuth.ts";
 import {cn} from "../../utils/cn.ts";
 import {Button} from "./Button.tsx";
 import { PilihTema } from "../layout/PilihTema.tsx";
+import type { Peran } from "../../auth/context.ts";
 
-const MENU = [
+interface ItemMenu {
+    ke: string;
+    label: string;
+    khusus?: Peran;
+}
+
+const MENU: ReadonlyArray<ItemMenu> = [
     { ke: "/jurnal", label: "Jurnal Saya" },
-    { ke: "/mentor/jurnal", label: "Review Mentor" },
-] as const;
+    { ke: "/profil", label: "Profil" },
+    { ke: "/mentor/jurnal", label: "Review Mentor", khusus: "mentor" },
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
     const [terbuka, setTerbuka] = useState(false);
     const idMenu = useId();
-    const { keluar } = useAuth();
+    const { auth, keluar } = useAuth();
+
+    const peran = auth.status === "masuk" ? auth.pengguna.role : undefined;
+    const menuTampil = MENU.filter((m) => m.khusus === undefined || m.khusus === peran);
+
+    async function keluarDariAkun() {
+        setTerbuka(false);
+        await keluar();
+    }
 
     return (
         <div className="bg-white dark:border-slate-600 dark:bg-slate-800">
@@ -47,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                             terbuka ? "flex" : "hidden",
                         )}
                     >
-                        {MENU.map((m) => (
+                        {menuTampil.map((m) => (
                             <NavLink
                                 key={m.ke}
                                 to={m.ke}
@@ -69,10 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <Button
                             variant="polos"
                             className="justify-start md:justify-center"
-                            onClick={() => {
-                                setTerbuka(false);
-                                void keluar();
-                            }}
+                            onClick={() => void keluarDariAkun()}
                         >
                             Keluar
                         </Button>

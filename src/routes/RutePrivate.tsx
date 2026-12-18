@@ -45,7 +45,11 @@ export function RutePrivat() {
                 <Navigate
                     to="/login"
                     replace
-                    state={{ dari: lokasi.pathname + lokasi.search, sesiBerakhir: auth.sesiBerakhir === true }}
+                    state={
+                        auth.sengaja === true
+                            ? undefined
+                            : { dari: lokasi.pathname + lokasi.search, sesiBerakhir: auth.sesiBerakhir === true }
+                    }
                 />
             );
 

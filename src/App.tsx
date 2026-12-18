@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from "react-router";
-import { LayoutAplikasi } from "./components/layout/LayoutAplikasi";
 import { RutePrivat } from "./routes/RutePrivate";
 import { RuteRole } from "./routes/RuteRole";
 import { HalamanLogin } from "./pages/HalamanLogin";
@@ -17,18 +16,16 @@ export default function App() {
             <Routes>
                 <Route path="/login" element={<HalamanLogin />} />
                 <Route element={<RutePrivat />}>
-                    <Route element={<LayoutAplikasi />}>
-                        <Route index element={<Navigate to="/jurnal" replace />} />
-                        <Route path="jurnal" element={<HalamanJurnal />} />
-                        <Route path="jurnal/baru" element={<HalamanJurnalBaru />} />
-                        <Route path="jurnal/:id" element={<HalamanDetailJurnal />} />
-                        <Route path="profil" element={<HalamanProfil />} />
-                        <Route path="403" element={<Halaman403 />} />
-                        <Route element={<RuteRole peran={["mentor"]} />}>
-                            <Route path="mentor/jurnal" element={<HalamanMentorJurnal />} />
-                        </Route>
-                        <Route path="*" element={<Halaman404 />} />
+                    <Route index element={<Navigate to="/jurnal" replace />} />
+                    <Route path="jurnal" element={<HalamanJurnal />} />
+                    <Route path="jurnal/baru" element={<HalamanJurnalBaru />} />
+                    <Route path="jurnal/:id" element={<HalamanDetailJurnal />} />
+                    <Route path="profil" element={<HalamanProfil />} />
+                    <Route path="403" element={<Halaman403 />} />
+                    <Route element={<RuteRole peran={["mentor"]} />}>
+                        <Route path="mentor/jurnal" element={<HalamanMentorJurnal />} />
                     </Route>
+                    <Route path="*" element={<Halaman404 />} />
                 </Route>
             </Routes>
         </div>

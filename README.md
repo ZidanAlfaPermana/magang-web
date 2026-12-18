@@ -425,7 +425,16 @@ Query membaca data dan berjalan otomatis, hasilnya di-cache, dan boleh diulang k
 </details>
 
 <details>
-<summary></summary>
+<summary>Mengapa Validasi Server Tetap Wajib</summary>
 
 Validasi di klien hanya kenyamanan agar pengguna tidak menunggu server untuk kesalahan sederhana. Aturannya bisa menyimpang dari server, pengguna bisa melewati form dan memanggil API langsung, dan ada aturan yang hanya server yang bisa memeriksa, misalnya hak akses: hanya mentor yang boleh me-review. Kalau peserta memanggil endpoint review, server menjawab 403 FORBIDDEN, dan terapkanErrorServer menampilkannya sebagai pesan umum di atas form ("Kamu tidak memiliki akses untuk aksi ini."). Error validasi 422 untuk kolom yang ada di form ditampilkan langsung di bawah kolomnya. Karena itu form yang baik selalu siap menampilkan error dari server dengan rapi.
+</details>
+
+<details>
+<summary>Durasi test dan jumlah test</summary>
+
+| Hari      | File | Tes   | Durasi     |
+|-----------|------|-------|------------|
+| Kamis     | 14   | 126   | 31,3 detik |
+
 </details>
