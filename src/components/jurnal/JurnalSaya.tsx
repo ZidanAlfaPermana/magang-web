@@ -96,6 +96,11 @@ export function JurnalSaya({ halaman, onUbahHalaman }: JurnalSayaProps) {
 
     return (
         <Kartu judul="Jurnal Saya">
+            <p>
+                <Link to="/jurnal/baru" className="text-brand hover:underline dark:text-blue-300">
+                    Tulis jurnal baru
+                </Link>
+            </p>
             {query.fetchStatus === "paused" && <p role="status">Menunggu koneksi...</p>}
             {isiDaftar()}
         </Kartu>

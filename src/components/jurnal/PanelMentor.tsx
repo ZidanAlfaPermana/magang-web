@@ -70,7 +70,7 @@ export function PanelMentor({ param, onUrut, onUbahHalaman, onHapusFilter }: Pan
         return (
             <PanelReview
                 jurnal={j}
-                onSimpan={() => setDireview(null)}
+                onBerhasil={() => setDireview(null)}
                 onBatal={() => setDireview(null)}
             />
         );

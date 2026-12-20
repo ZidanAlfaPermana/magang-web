@@ -1,27 +1,39 @@
-import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import type { Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { keApiError } from "../../api/errors";
+import type { Jurnal } from "../../api/types";
+import { useReviewJurnal } from "../../hooks/jurnal";
+import type { ParamReview } from "../../hooks/jurnal";
 import { skemaFormReview } from "../../schema/review";
 import type { NilaiFormReview } from "../../schema/review";
-import type { Jurnal, StatusReview } from "../../api/types";
+import { terapkanErrorServer } from "../../utils/errorForm";
+import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
-import styles from "../ui/Form.module.css";
+import { Kolom } from "../ui/Kolom";
 
 interface PanelReviewProps {
     jurnal: Jurnal;
-    onSimpan: (status: StatusReview, catatan: string) => void | Promise<void>;
+    onBerhasil: () => void;
     onBatal: () => void;
 }
 
-export function PanelReview({ jurnal, onSimpan, onBatal }: PanelReviewProps) {
-    const idDasar = useId();
-    const idCatatan = `${idDasar}-catatan`;
-    const idError = `${idDasar}-error`;
+const KOLOM_REVIEW: ReadonlyArray<Path<NilaiFormReview>> = ["statusReview", "catatan"];
+
+function keParamReview(id: number, nilai: NilaiFormReview): ParamReview {
+    return nilai.statusReview === "sudah"
+        ? { id, statusReview: "sudah", catatan: nilai.catatan }
+        : { id, statusReview: "belum", catatan: nilai.catatan === "" ? undefined : nilai.catatan };
+}
+
+export function PanelReview({ jurnal, onBerhasil, onBatal }: PanelReviewProps) {
+    const review = useReviewJurnal();
 
     const {
         register,
         handleSubmit,
         control,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<NilaiFormReview>({
         resolver: zodResolver(skemaFormReview),
@@ -31,44 +43,39 @@ export function PanelReview({ jurnal, onSimpan, onBatal }: PanelReviewProps) {
         },
     });
 
-    const statusReview = useWatch({ control, name: "statusReview" });
+    const status = useWatch({ control, name: "statusReview" });
 
     const kirim = handleSubmit(async (nilai) => {
-        await onSimpan(nilai.statusReview, nilai.catatan);
+        try {
+            await review.mutateAsync(keParamReview(jurnal.id, nilai));
+            onBerhasil();
+        } catch (err) {
+            terapkanErrorServer(keApiError(err), setError, KOLOM_REVIEW);
+        }
     });
 
     return (
         <form onSubmit={kirim} noValidate>
-            <div role="radiogroup" aria-label="Status review">
-                <label>
-                    <input type="radio" value="sudah" {...register("statusReview")} />
-                    Sudah direview
-                </label>
-                <label>
-                    <input type="radio" value="belum" {...register("statusReview")} />
-                    Belum direview
-                </label>
-            </div>
-
-            <div className={styles.kolom}>
-                <label htmlFor={idCatatan}>
-                    {statusReview === "sudah" ? "Catatan (wajib, minimal 5 karakter)" : "Catatan (opsional)"}
-                </label>
-                <textarea
-                    id={idCatatan}
-                    {...register("catatan")}
-                    aria-invalid={errors.catatan ? true : undefined}
-                    aria-describedby={errors.catatan ? idError : undefined}
-                />
-                {errors.catatan?.message && (
-                    <p id={idError} role="alert" className={styles.error}>
-                        {errors.catatan.message}
-                    </p>
-                )}
-            </div>
-
+            {errors.root?.server?.message && (
+                <Alert tipe="bahaya">
+                    <p>{errors.root.server.message}</p>
+                </Alert>
+            )}
+            <label htmlFor="statusReview">Status review</label>
+            <select id="statusReview" {...register("statusReview")}>
+                <option value="sudah">Sudah direview</option>
+                <option value="belum">Kembalikan ke belum</option>
+            </select>
+            {errors.statusReview?.message && <p role="alert">{errors.statusReview.message}</p>}
+            <Kolom
+                nama="catatan"
+                label={status === "sudah" ? "Catatan (wajib)" : "Catatan (opsional)"}
+                jenis="textarea"
+                registrasi={register("catatan")}
+                error={errors.catatan?.message}
+            />
             <Button type="submit" disabled={isSubmitting}>
-                Simpan review
+                {isSubmitting ? "Menyimpan..." : "Simpan review"}
             </Button>
             <Button variant="polos" onClick={onBatal}>
                 Batal

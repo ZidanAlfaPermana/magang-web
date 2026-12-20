@@ -438,3 +438,9 @@ Validasi di klien hanya kenyamanan agar pengguna tidak menunggu server untuk kes
 | Kamis     | 14   | 126   | 31,3 detik |
 
 </details>
+
+<details>
+<summary>satu tes yang menurutmu paling berharga minggu ini dan satu tes yang menurutmu sebaiknya dihapus. Jelaskan alasannya.</summary>
+
+Tata letak responsif tidak diuji di Vitest karena jsdom tidak memuat CSS Tailwind dan tidak menghitung tata letak. Itu diperiksa lewat DevTools dan audit aksesibilitas. Saya juga tidak menguji pemilihan warna dan kontras, serta animasi skeleton, karena keduanya bersifat tampilan dan lebih tepat diperiksa dengan mata dan alat kontras.
+</details>
